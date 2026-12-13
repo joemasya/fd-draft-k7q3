@@ -587,7 +587,7 @@ function keyOf(n){return String(n).trim().toLowerCase().replace(/ё/g,'е')}
 function idOf(n){var s=keyOf(n),h=5381;for(var i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return 'p'+h.toString(36)}
 function api(path,opt){
   opt=opt||{};
-  return fetch(CFG.url.replace(/\/$/,'')+'/rest/v1/'+path,{method:opt.method||'GET',headers:{apikey:CFG.key,Authorization:'Bearer '+CFG.key,'Content-Type':'application/json'},body:opt.body?JSON.stringify(opt.body):undefined})
+  return fetch(CFG.url.replace(/\/$/,'')+'/rest/v1/'+path,{method:opt.method||'GET',headers:(function(){var h={apikey:CFG.key,'Content-Type':'application/json'};if(/^eyJ/.test(CFG.key))h.Authorization='Bearer '+CFG.key;return h})(),body:opt.body?JSON.stringify(opt.body):undefined})
     .then(function(r){if(!r.ok)return r.text().then(function(t){var e=new Error(t||('HTTP '+r.status));e.status=r.status;throw e});return r.status===204?null:r.json()});
 }
 function lbPull(){
