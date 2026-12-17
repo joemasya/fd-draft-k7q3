@@ -430,6 +430,100 @@ body.fx-open{overflow:hidden}
 /* низкий экран (телефон боком): всё сжимается и окно прокручивается, кнопки всегда достижимы */
 @media (max-height:560px){.fx-in{gap:6px;padding:6px}.fx-hints{min-height:0}.fx-h{font-size:15px;padding:2px 10px}.fx-h.h2{font-size:17px}.fx-tier,.fx-t3 .fx-tier,.fx-t4 .fx-tier{font-size:24px}.fx-skip{position:static}.fx-card .nm{font-size:15px}.fx-wrap{width:min(40vw,200px,46vh)}}
 </style>
+<style>
+/* ===== Полировка v7: движение только в ответ на действие, удобство на телефоне и на большом экране ===== */
+:root{--ease:cubic-bezier(.2,.9,.3,1)}
+/* карточки не перерисовываются с анимацией при каждом действии: анимируется только то, что изменилось */
+.card.up{animation:none}
+.card.up.flipin{animation:cardFlip .5s var(--ease) both}
+@keyframes cardFlip{0%{transform:perspective(700px) rotateY(-88deg) scale(.94);filter:brightness(1.8)}60%{filter:brightness(1.15)}100%{transform:none;filter:none}}
+.card.down.dealin{animation:dealIn .38s var(--ease) both}
+.card.down.dealin:nth-child(2){animation-delay:.07s}.card.down.dealin:nth-child(3){animation-delay:.14s}
+@keyframes dealIn{from{opacity:0;transform:translateY(-18px) rotate(-3deg) scale(.94)}to{opacity:1;transform:none}}
+#stage.stage-in{animation:stageIn .32s var(--ease) both}
+@keyframes stageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* закрытая карточка: рубашка с рамкой, отклик на нажатие */
+.card.down{cursor:pointer;box-shadow:inset 0 0 0 3px rgba(255,255,255,.06),inset 0 0 0 4px rgba(255,255,255,.1);transition:transform .14s var(--ease),box-shadow .2s,border-color .2s}
+.card.down:hover{transform:translateY(-3px);border-color:rgba(255,209,102,.7);box-shadow:inset 0 0 0 3px rgba(255,255,255,.06),inset 0 0 0 4px rgba(255,255,255,.1),0 10px 24px rgba(0,0,0,.4)}
+.card.down:active{transform:scale(.95)}
+.grid2 .card.down{min-height:150px;font-size:40px}
+.grid2 .card.down.tap{animation:tapGlow 2.4s ease-in-out infinite}
+@keyframes tapGlow{0%,100%{box-shadow:inset 0 0 0 3px rgba(255,255,255,.06),inset 0 0 0 4px rgba(255,255,255,.1),0 0 0 rgba(255,209,102,0)}50%{box-shadow:inset 0 0 0 3px rgba(255,255,255,.06),inset 0 0 0 4px rgba(255,209,102,.45),0 0 22px rgba(255,209,102,.28)}}
+.card.up:not(.taken):active{transform:scale(.97)}
+/* кнопки: единая высота под палец, отклик */
+.big,.ghost,.seg button,.fm,.chip2,.opt,.pl{min-height:44px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.ghost.sm{min-height:36px}.fm{min-height:40px;padding:8px 11px}.pm{width:44px;height:44px}
+.ghost,.seg button,.fm,.chip2{transition:background .15s,border-color .15s,transform .12s}
+.ghost:active,.seg button:active,.fm:active,.chip2:active,.opt:active:not([disabled]){transform:scale(.96)}
+.seg button.on{box-shadow:0 4px 14px rgba(200,210,255,.22)}
+.big[disabled]{box-shadow:none}
+/* шаги: пройденные с галочкой */
+.steps{scrollbar-width:none}.steps::-webkit-scrollbar{display:none}
+.step{white-space:nowrap}.step.done{background:rgba(255,255,255,.06)}
+/* шторка: выезжает снизу, фон проявляется */
+.sheetbg{animation:bgIn .2s ease-out both;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.sheet{animation:sheetUp .3s var(--ease) both;box-shadow:0 -12px 40px rgba(0,0,0,.5)}
+@keyframes bgIn{from{opacity:0}to{opacity:1}}
+@keyframes sheetUp{from{transform:translateY(36px);opacity:0}to{transform:none;opacity:1}}
+.sheet::before{content:"";display:block;width:44px;height:4px;border-radius:99px;background:rgba(255,255,255,.25);margin:-6px auto 12px}
+@media (min-width:600px){.sheet::before{display:none}}
+/* цена: шаг кнопками и быстрые суммы, чтобы не печатать на телефоне */
+.pricebox{flex-wrap:wrap;gap:8px}
+.pricebox label{flex:1 1 100%}
+.pstep{display:flex;align-items:center;gap:6px}
+.pstep input{width:84px;text-align:center;font-size:20px;font-weight:800;padding:8px}
+.pquick{display:flex;gap:6px;flex-wrap:wrap}
+.pquick button{min-width:44px;min-height:44px;border-radius:10px;border:1px solid rgba(238,241,255,.25);background:rgba(238,241,255,.06);font-weight:700}
+.pquick button:active{transform:scale(.94);background:rgba(255,200,87,.25)}
+.opt{transition:transform .12s,background .15s}
+/* настройка: кнопка старта всегда под рукой */
+.startbar{position:sticky;bottom:0;z-index:5;margin:18px -16px -16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(13,17,48,0),rgba(13,17,48,.96) 35%);border-radius:0 0 16px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.startbar .big{flex:1 1 220px;font-size:18px;padding:14px 18px}
+.startbar .perr{flex:1 1 100%;margin:0;min-height:0}
+/* матчи и таблицы */
+.match{transition:border-color .3s}
+.sb b{font-variant-numeric:tabular-nums}
+.tbl tbody tr{transition:background .15s}
+@media (hover:hover){.tbl tbody tr:hover td{background:rgba(255,255,255,.05)}.pl:not([disabled]):not(.brow):hover{border-color:rgba(238,241,255,.45)}}
+.champ{position:relative;overflow:hidden;margin-top:12px}
+@keyframes champIn{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
+.champ::after{content:"🏆";position:absolute;right:10px;top:50%;transform:translateY(-50%) rotate(8deg);font-size:64px;opacity:.28}
+.simctl .big{font-size:17px;padding:13px 20px}
+canvas.confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:55}
+/* окно карточки: счётчик очереди и лёгкое парение итоговой карточки */
+.fx-count{position:fixed;top:calc(12px + env(safe-area-inset-top));left:0;right:0;text-align:center;font-weight:700;font-size:13px;color:rgba(255,255,255,.6);z-index:6;pointer-events:none}
+.fx.s3 .fx-wrap{animation:fxFloat 3.6s ease-in-out .9s infinite}
+@keyframes fxFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+/* большой экран: шире сетка, составы всегда на виду и прокручиваются отдельно */
+@media (min-width:901px){
+  .wrap{max-width:1280px;grid-template-columns:minmax(0,1fr) 340px;gap:24px}
+  .top-row,.steps{max-width:1280px}
+  #rosters{position:sticky;top:132px;max-height:calc(100vh - 148px);overflow-y:auto;padding-right:6px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}
+  #rosters .team{margin-bottom:10px}
+  .pack{gap:14px}
+  .panel{padding:20px}
+}
+.wrap.solo{grid-template-columns:minmax(0,1fr)}
+.wrap.solo #stage{max-width:940px;margin:0 auto;width:100%}
+.wrap.solo #rosters{display:none}
+@media (min-width:1100px){.pack{grid-template-columns:repeat(3,minmax(0,230px));justify-content:start}}
+/* телефон: плотнее шапка, удобные отступы */
+@media (max-width:700px){
+  .top{padding:10px 12px 8px}
+  .brand{gap:10px}.brand .logo{width:38px;height:38px;border-radius:10px}
+  h1{font-size:21px}.sub{font-size:12px}
+  .topbtns .ghost{padding:8px 10px;font-size:13px}
+  .step{padding:5px 10px;font-size:12.5px}
+  .wrap{padding:12px}
+  .h2{font-size:27px}.h2.xl{font-size:29px}
+  .panel{padding:14px}
+  .row-label{font-size:18px;margin:14px 0 6px}
+  .grid2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .seg button{flex:1 1 0;padding:9px 6px;min-width:44px}
+  .simctl .big{flex:1 1 100%}
+}
+@media (prefers-reduced-motion:reduce){.grid2 .card.down.tap,.fx.s3 .fx-wrap{animation:none!important}}
+</style>
 <header class="top">
   <div class="top-row">
     <div class="brand"><img class="logo" src="icon-192.png" alt="" width="46" height="46"><div><h1>Битва составов</h1><div class="sub" id="subTheme"></div></div></div>
@@ -445,7 +539,7 @@ body.fx-open{overflow:hidden}
 <div id="sheetHost"></div>
 <div id="fxHost"></div>
 <script>var FACES=[[240, 207, "faces/f00.webp"], [240, 205, "faces/f01.webp"], [240, 199, "faces/f02.webp"], [240, 205, "faces/f03.webp"], [240, 209, "faces/f04.webp"], [240, 206, "faces/f05.webp"], [240, 204, "faces/f06.webp"], [240, 206, "faces/f07.webp"], [240, 236, "faces/f08.webp"], [240, 236, "faces/f09.webp"], [240, 236, "faces/f10.webp"], [240, 238, "faces/f11.webp"], [240, 205, "faces/f12.webp"], [240, 233, "faces/f13.webp"], [240, 208, "faces/f14.webp"], [240, 233, "faces/f15.webp"], [240, 228, "faces/f16.webp"], [240, 230, "faces/f17.webp"], [240, 229, "faces/f18.webp"], [240, 231, "faces/f19.webp"], [240, 227, "faces/f20.webp"], [240, 204, "faces/f21.webp"], [240, 218, "faces/f22.webp"], [240, 226, "faces/f23.webp"], [240, 229, "faces/f24.webp"], [240, 202, "faces/f25.webp"], [240, 222, "faces/f26.webp"], [240, 230, "faces/f27.webp"], [240, 229, "faces/f28.webp"], [240, 226, "faces/f29.webp"], [240, 218, "faces/f30.webp"], [240, 230, "faces/f31.webp"], [240, 198, "faces/f32.webp"], [240, 199, "faces/f33.webp"], [240, 206, "faces/f34.webp"], [240, 196, "faces/f35.webp"], [240, 207, "faces/f36.webp"], [240, 200, "faces/f37.webp"], [240, 204, "faces/f38.webp"], [240, 200, "faces/f39.webp"], [240, 201, "faces/f40.webp"], [240, 200, "faces/f41.webp"], [240, 199, "faces/f42.webp"], [240, 199, "faces/f43.webp"], [240, 196, "faces/f44.webp"], [240, 206, "faces/f45.webp"], [240, 204, "faces/f46.webp"], [240, 198, "faces/f47.webp"], [240, 237, "faces/f48.webp"], [240, 224, "faces/f49.webp"], [240, 234, "faces/f50.webp"], [240, 236, "faces/f51.webp"], [240, 234, "faces/f52.webp"], [240, 226, "faces/f53.webp"], [240, 240, "faces/f54.webp"], [240, 231, "faces/f55.webp"], [240, 236, "faces/f56.webp"], [240, 229, "faces/f57.webp"], [240, 235, "faces/f58.webp"], [240, 232, "faces/f59.webp"], [240, 233, "faces/f60.webp"], [240, 230, "faces/f61.webp"], [240, 240, "faces/f62.webp"], [240, 233, "faces/f63.webp"], [240, 196, "faces/f64.webp"], [240, 217, "faces/f65.webp"], [240, 202, "faces/f66.webp"], [240, 204, "faces/f67.webp"], [240, 214, "faces/f68.webp"], [240, 231, "faces/f69.webp"], [240, 202, "faces/f70.webp"], [240, 207, "faces/f71.webp"], [240, 211, "faces/f72.webp"], [240, 202, "faces/f73.webp"], [240, 212, "faces/f74.webp"], [240, 196, "faces/f75.webp"], [240, 197, "faces/f76.webp"], [240, 209, "faces/f77.webp"], [240, 213, "faces/f78.webp"], [240, 203, "faces/f79.webp"], [240, 230, "faces/f80.webp"], [240, 225, "faces/f81.webp"], [240, 229, "faces/f82.webp"], [240, 221, "faces/f83.webp"], [240, 223, "faces/f84.webp"], [240, 227, "faces/f85.webp"], [240, 230, "faces/f86.webp"], [240, 225, "faces/f87.webp"], [240, 224, "faces/f88.webp"], [240, 224, "faces/f89.webp"], [240, 223, "faces/f90.webp"], [240, 228, "faces/f91.webp"], [240, 223, "faces/f92.webp"], [240, 228, "faces/f93.webp"], [240, 223, "faces/f94.webp"], [240, 228, "faces/f95.webp"], [240, 210, "faces/f96.webp"], [240, 208, "faces/f97.webp"], [240, 204, "faces/f98.webp"], [240, 206, "faces/f99.webp"], [240, 207, "faces/f100.webp"], [240, 208, "faces/f101.webp"], [240, 205, "faces/f102.webp"], [240, 208, "faces/f103.webp"], [240, 208, "faces/f104.webp"], [240, 210, "faces/f105.webp"], [240, 208, "faces/f106.webp"], [240, 204, "faces/f107.webp"], [240, 208, "faces/f108.webp"], [240, 207, "faces/f109.webp"], [240, 209, "faces/f110.webp"], [240, 206, "faces/f111.webp"], [240, 221, "faces/f112.webp"], [240, 224, "faces/f113.webp"], [240, 221, "faces/f114.webp"], [240, 217, "faces/f115.webp"], [240, 214, "faces/f116.webp"], [240, 222, "faces/f117.webp"], [240, 222, "faces/f118.webp"], [240, 221, "faces/f119.webp"], [240, 224, "faces/f120.webp"], [240, 220, "faces/f121.webp"], [240, 218, "faces/f122.webp"], [240, 221, "faces/f123.webp"], [240, 219, "faces/f124.webp"], [240, 218, "faces/f125.webp"], [240, 219, "faces/f126.webp"], [240, 216, "faces/f127.webp"]];</script>
-<script src="config.js?v=97460"></script>
+<script src="config.js?v=53146"></script>
 <script>
 var SIDE={"11":"R","12":"L","16":"R","17":"L","18":"R","24":"L","44":"L","47":"L","50":"L","51":"R","52":"L","55":"R","56":"R","57":"L","69":"R","75":"R","77":"L","80":"R","82":"L","98":"R","99":"R","110":"R","112":"L","126":"L","128":"L","129":"L","130":"R","131":"R","134":"L","135":"R","136":"R","161":"L","166":"R","169":"L","172":"L","186":"R","187":"L","190":"L","198":"R","199":"L","221":"R","223":"L","224":"L","225":"L","229":"R","244":"L","245":"R","246":"R","248":"R","249":"L","254":"L","276":"R","280":"R","281":"L","282":"L","283":"R","285":"R","304":"R","305":"L","309":"R","312":"R","324":"R","337":"R","338":"L","358":"L","359":"R","363":"R","364":"R","367":"L","369":"L","370":"L","374":"R","381":"L","386":"L","394":"L","395":"R","401":"R","403":"R","405":"L","421":"L","422":"R","423":"R","430":"R","453":"R","454":"L","455":"L","457":"L","458":"L","471":"R","472":"L","474":"R","475":"R","476":"L","478":"L","479":"R","494":"L","496":"R","497":"R","498":"R","500":"L","506":"L","518":"R","520":"L","522":"R","523":"R","528":"R","530":"R","539":"R","549":"R","550":"L","552":"R","558":"R","590":"L","591":"R","592":"L","614":"R","620":"R","622":"R","624":"L","626":"L","627":"L","644":"L","649":"L","651":"R","654":"L","658":"L","670":"L","671":"L","673":"R","674":"L","689":"L","691":"L","692":"R","701":"R","704":"L","705":"R","706":"R","711":"L","717":"R","721":"R","722":"R","723":"R","724":"L","725":"L","730":"R","732":"L","734":"R","737":"R","740":"R","745":"L","746":"R"};
 var TRAITS={"241":[2.3,1],"468":[2.3,1],"314":[2.3,1],"382":[2.3,1],"438":[2.3,1],"437":[2.3,1],"311":[2.3,1],"574":[2.3,1],"519":[2.3,1],"144":[2.0,1],"284":[2.0,1],"578":[2.0,1],"678":[2.0,1],"317":[2.0,2.1],"72":[2.0,1],"623":[2.0,1],"433":[2.0,1],"86":[2.0,1],"247":[2.0,1],"695":[2.0,1],"71":[2.0,1],"76":[2.0,1],"714":[2.0,1],"749":[2.0,1],"341":[2.0,1],"73":[2.0,1],"74":[1.7,1],"373":[1.7,1],"315":[1.7,1],"85":[1.7,1],"26":[1.7,0.6],"28":[1.7,1],"79":[1.7,1],"78":[1.7,1],"569":[1.7,1],"570":[1.7,1],"164":[1.7,1],"443":[1.7,1],"385":[1.7,0.4],"490":[1.7,1],"540":[1.7,1],"640":[1.7,1],"744":[1.7,1],"534":[1.7,1],"81":[1.7,1],"77":[1.7,1],"586":[1.7,1],"134":[1.7,1],"367":[1.7,1],"375":[1.7,1],"417":[1.7,1],"613":[1.7,1],"258":[1.4,1],"391":[1.4,1],"141":[1.4,1],"659":[1.4,1],"568":[1.4,1],"21":[1.4,1],"356":[1.4,1],"633":[1.4,1],"615":[1.4,1],"243":[1.4,1],"194":[1.4,1],"542":[1.4,2.7],"743":[1.4,1],"630":[1.4,1],"92":[1.4,1],"47":[1.4,2.7],"103":[1.4,1],"653":[1.4,1],"361":[1.4,1],"16":[1.4,0.6],"245":[1.4,1],"259":[1.4,1],"138":[1.4,2.7],"525":[1.4,1],"572":[1.4,1],"634":[1.4,1],"746":[1.4,1],"90":[1.4,1],"497":[1.4,1],"242":[1.4,1.6],"362":[1.4,1],"192":[1.4,1.6],"262":[1.4,1],"97":[1.4,1],"582":[1.4,1],"30":[1.4,1],"37":[1.4,1],"145":[0.6,1.6],"313":[0.6,1],"256":[0.6,1],"297":[0.6,0.6],"378":[0.6,1],"371":[0.6,0.4],"99":[0.6,0.6],"381":[0.6,1],"355":[0.6,1],"202":[0.6,0.6],"628":[0.6,0.6],"185":[0.6,1],"27":[0.6,2.1],"549":[0.6,0.4],"670":[0.6,1],"186":[0.35,0.6],"273":[0.35,1],"257":[0.35,1],"307":[0.35,1],"377":[0.35,1],"159":[0.35,1],"389":[0.05,1],"368":[1,3.4],"383":[1,3.4],"224":[1,3.4],"453":[1,3.4],"166":[1,3.4],"428":[1,3.4],"401":[1,3.4],"392":[1,3.4],"43":[1,3.4],"132":[1,3.4],"264":[1,3.4],"686":[1,3.4],"636":[1,3.4],"151":[1,3.4],"711":[1,3.4],"706":[1,3.4],"83":[1,3.4],"447":[1,3.4],"404":[1,2.7],"541":[1,2.7],"492":[1,2.7],"452":[1,2.7],"427":[1,2.7],"172":[1,2.7],"263":[1,2.7],"387":[1,2.7],"133":[1,2.7],"57":[1,2.7],"88":[1,2.7],"715":[1,2.7],"455":[1,2.7],"23":[1,2.7],"206":[1,2.7],"589":[1,2.7],"109":[1,2.7],"337":[1,2.7],"146":[1,2.7],"532":[1,2.7],"521":[1,2.7],"329":[1,2.7],"699":[1,2.7],"698":[1,2.7],"713":[1,2.7],"197":[1,2.7],"476":[1,2.7],"454":[1,2.7],"665":[1,2.7],"102":[1,2.1],"161":[1,2.1],"208":[1,2.1],"205":[1,2.1],"127":[1,2.1],"571":[1,2.1],"175":[1,2.1],"501":[1,2.1],"365":[1,2.1],"580":[1,2.1],"316":[1,2.1],"300":[1,2.1],"139":[1,2.1],"440":[1,2.1],"692":[1,2.1],"691":[1,2.1],"31":[1,2.1],"478":[1,2.1],"472":[1,2.1],"195":[1,2.1],"215":[1,2.1],"696":[1,2.1],"54":[1,2.1],"745":[1,2.1],"229":[1,2.1],"386":[1,2.1],"435":[1,2.1],"430":[1,2.1],"679":[1,1.6],"301":[1,1.6],"105":[1,1.6],"450":[1,1.6],"434":[1,1.6],"436":[1,1.6],"459":[1,1.6],"420":[1,1.6],"424":[1,1.6],"130":[1,1.6],"191":[1,1.6],"411":[1,1.6],"173":[1,1.6],"225":[1,1.6],"687":[1,1.6],"203":[1,1.6],"357":[1,1.6],"48":[1,1.6],"275":[1,1.6],"481":[1,1.6],"469":[1,1.6],"199":[1,1.6],"140":[1,1.6],"451":[1,1.6],"688":[1,1.6],"150":[1,1.6],"287":[1,0.6],"629":[1,0.6],"518":[1,0.6],"204":[1,0.6],"231":[1,0.6],"69":[1,0.4],"494":[1,0.4],"222":[1,0.4],"643":[1,0.4],"483":[1,0.4],"160":[1,0.4],"484":[1,0.4]};
@@ -1089,6 +1183,7 @@ function recordSim(mode){
     teams:places.map(function(t,i){var r=st[t],x={name:S.names[t],place:i+1,W:r.W,D:r.D,L:r.L,GF:r.GF,GA:r.GA};if(fmt==='league'||fmt==='ucl')x.pts=r.pts;return x}),
     fp:fpStats(sim,aw)};
   S.rec[mode]=rec.id;save();lbAddRecord(rec);
+  try{if(typeof justDone!=='undefined')justDone=true;if(typeof confetti==='function')confetti(col(places[0]))}catch(e){}
 }
 /* Таблица лучших футболистов: складывается из всех записанных турниров */
 function fbStats(){
@@ -1122,8 +1217,8 @@ function fxColor(t){
 }
 function openFx(list){
   if(!list.length)return;
-  if(FX){FX.q=FX.q.concat(list);return}
-  FX={q:list.slice(1),cur:list[0],stage:0,parts:[],dead:false};
+  if(FX){FX.q=FX.q.concat(list);FX.total+=list.length;return}
+  FX={q:list.slice(1),cur:list[0],stage:0,parts:[],dead:false,total:list.length,idx:1};
   fxMount();
 }
 function fxReduced(){return !!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)}
@@ -1131,7 +1226,7 @@ function fxMount(){
   var host=document.getElementById('fxHost'), it=FX.cur, p=PLAYERS[it.pid], t=p.t;
   FX.stage=0;FX.parts=[];FX.t0=0;FX.burst=false;FX.acc=0;FX.acc2=0;
   host.innerHTML='<div class="fx fx-t'+t+'" data-a="fxTap">'+
-    '<div class="fx-rays"></div><canvas class="fx-cv"></canvas><div class="fx-flash"></div>'+
+    '<div class="fx-rays"></div><canvas class="fx-cv"></canvas><div class="fx-flash"></div>'+(FX.total>1?'<div class="fx-count">Карточка '+FX.idx+' из '+FX.total+'</div>':'')+
     '<div class="fx-in">'+
       '<div class="fx-hints"><span class="fx-h h1">'+(it.ic||'')+' '+PN[p.pos]+'</span><span class="fx-h h2">'+(flagOf(p.nat)||'⚽')+'</span></div>'+
       '<div class="fx-wrap"><div class="fx-back"><span>'+(it.ic||'★')+'</span></div>'+
@@ -1222,7 +1317,7 @@ function fxLoop(ts){
 }
 function fxNext(){
   if(!FX)return;
-  if(FX.q.length){FX.cur=FX.q.shift();fxMount()}
+  if(FX.q.length){FX.cur=FX.q.shift();FX.idx++;fxMount()}
   else fxEnd();
 }
 function fxEnd(){
@@ -1233,6 +1328,25 @@ function fxEnd(){
 function fxTap(){ // нажатие во время анимации сразу показывает карточку
   if(!FX)return;
   if(FX.stage<3){FX.parts=[];fxStage(3)}
+}
+
+/* Конфетти в цвет чемпиона, когда сыгран последний матч турнира */
+function confetti(c){
+  if(fxReduced()||!document.body)return;
+  var cv=document.createElement('canvas');cv.className='confetti';var ctx=null;try{ctx=cv.getContext?cv.getContext('2d'):null}catch(e){}
+  if(!ctx)return;
+  var old=document.querySelectorAll('canvas.confetti');for(var o=0;o<old.length;o++)old[o].parentNode.removeChild(old[o]);
+  document.body.appendChild(cv);
+  var W=window.innerWidth||360,H=window.innerHeight||640,dpr=Math.min(2,window.devicePixelRatio||1),P=[],cols=[c,'#ffd166','#ffffff',c,'#ff9f43'],t0=0,last=0;
+  cv.width=W*dpr;cv.height=H*dpr;
+  for(var i=0;i<150;i++)P.push({x:Math.random()*W,y:-20-Math.random()*H*.6,vx:(Math.random()-.5)*90,vy:140+Math.random()*220,w:5+Math.random()*6,h:8+Math.random()*8,r:Math.random()*6,vr:(Math.random()-.5)*10,c:cols[i%cols.length]});
+  requestAnimationFrame(function tick(ts){
+    if(!t0){t0=ts;last=ts}
+    var dt=Math.min(.05,(ts-last)/1000),el=(ts-t0)/1000;last=ts;
+    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);ctx.globalAlpha=el>2.6?Math.max(0,1-(el-2.6)/.7):1;
+    P.forEach(function(q){q.x+=q.vx*dt+Math.sin(el*3+q.r)*20*dt;q.y+=q.vy*dt;q.r+=q.vr*dt;ctx.save();ctx.translate(q.x,q.y);ctx.rotate(q.r);ctx.fillStyle=q.c;ctx.fillRect(-q.w/2,-q.h/2,q.w,q.h*Math.abs(Math.cos(q.r*1.3)));ctx.restore()});
+    if(!cv.parentNode)return;if(el<3.3)requestAnimationFrame(tick);else cv.parentNode.removeChild(cv);
+  });
 }
 
 </script>
@@ -1292,6 +1406,7 @@ function startAnim(idx){
   if(!ANIM.ctx||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)){finishAnim();return}
   ANIM.holder=nearest(teamPins(m.h,true),.5,.5);
   render();
+  var ab=document.querySelector('.animbox');if(ab&&ab.scrollIntoView){try{ab.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}}
   requestAnimationFrame(function step(ts){
     if(!ANIM||ANIM.done)return;
     var dt=Math.min(.05,(ts-(ANIM.last||ts))/1000);ANIM.last=ts;
@@ -1497,7 +1612,7 @@ function finishAnim(){
 }
 
 /* ===== ОТРИСОВКА ===== */
-var PS1={V:'В',D:'З',M:'П',F:'Н'}, lbTab='dr', fbSort='G', fbAll=false, strOpen=null, clickLock=0;
+var PS1={V:'В',D:'З',M:'П',F:'Н'}, lbTab='dr', fbSort='G', fbAll=false, strOpen=null, clickLock=0, justFlip=-1, justRound=-1, justCoach=-1, lastKey=null, justDone=false, forceTop=false;
 function H(t,cls){return '<h2 class="h2'+(cls?' '+cls:'')+'">'+t+'</h2>'}
 function stageIdx(){return STAGES.map(function(s){return s[0]}).indexOf(S.stage)}
 function renderTop(){
@@ -1507,7 +1622,8 @@ function renderTop(){
     var ix=S?stageIdx():-1;
     el.innerHTML=STAGES.map(function(s,i){
       var cls='step '+(i===ix?'on':i<ix?'done':'');
-      return TEST?'<button type="button" class="'+cls+' jump" data-a="jump" data-v="'+s[0]+'">'+(i+1)+'. '+s[1]+'</button>':'<span class="'+cls+'">'+(i+1)+'. '+s[1]+'</span>';
+      var lab=(i<ix?'✓ ':(i+1)+'. ')+s[1];
+      return TEST?'<button type="button" class="'+cls+' jump" data-a="jump" data-v="'+s[0]+'">'+lab+'</button>':'<span class="'+cls+'">'+lab+'</span>';
     }).join('');
     var on=el.querySelector('.step.on');if(on)el.scrollLeft=Math.max(0,on.offsetLeft-el.clientWidth/2+on.offsetWidth/2);
   }
@@ -1541,16 +1657,15 @@ function renderSetup(){
   '<div class="row-label">Койнов у каждого</div><div class="seg">'+[20,30,40,50].map(function(n){return '<button type="button" class="'+(s.coins===n?'on':'')+'" data-a="setC" data-v="'+n+'">'+n+'</button>'}).join('')+'</div>'+
   '<div class="row-label">Мистери боксов</div><div class="seg">'+[3,4,5,6].map(function(n){return '<button type="button" class="'+(s.boxes===n?'on':'')+'" data-a="setB" data-v="'+n+'">'+n+'</button>'}).join('')+'</div>'+
   '<div class="row-label">Карточки и травмы</div><div class="seg"><button type="button" class="'+(s.inc?'on':'')+'" data-a="setInc" data-v="1">Включены</button><button type="button" class="'+(s.inc?'':'on')+'" data-a="setInc" data-v="0">Выключены</button></div><p class="note">У каждого футболиста свой риск вылета за матч: от 0,1% до 10%, по его реальной карьере (удаления и травмы). Риск виден при покупке. Вылетевший уходит до конца матча, команда доигрывает в меньшинстве. На следующие матчи не переносится.</p>'+
-  (s.err?'<p class="perr">'+esc(s.err)+'</p>':'')+
-  '<p style="margin-top:20px"><button class="big" type="button" data-a="start">Начать драфт</button></p></div>'+
+  '<div class="startbar">'+(s.err?'<p class="perr">'+esc(s.err)+'</p>':'')+'<button class="big amber" type="button" data-a="start">Начать драфт</button></div></div>'+
   '<datalist id="known">'+kn.map(function(n){return '<option value="'+esc(n)+'">'}).join('')+'</datalist>';
 }
 function tierTag(p){return '<span class="tier t'+(p.t+1)+'" style="align-self:flex-start">'+TIERS[p.t]+'</span>'}
 function cardHTML(ci){
   var f=S.flipped[ci], tk=takenBy(ci);
-  if(!f)return '<button type="button" class="card down" data-a="flip" data-ci="'+ci+'" aria-label="Открыть карточку"><small>№ '+(ci%3+1)+'</small>★</button>';
+  if(!f)return '<button type="button" class="card down'+(Math.floor(ci/3)===justRound?' dealin':'')+'" data-a="flip" data-ci="'+ci+'" aria-label="Открыть карточку"><small>№ '+(ci%3+1)+'</small>★</button>';
   var inf=cardInfo(ci);
-  var cls='card up art-card'+(inf.box?' box':' '+rarCls(PLAYERS[S.deck[ci].id]))+(tk>=0?' taken':'');
+  var cls='card up art-card'+(inf.box?' box':' '+rarCls(PLAYERS[S.deck[ci].id]))+(tk>=0?' taken':'')+(ci===justFlip?' flipin':'');
   var st=tk>=0?' style="border-color:'+col(tk)+'"':'';
   return '<button type="button" class="'+cls+'"'+st+' data-a="pick" data-ci="'+ci+'"'+(tk>=0?' disabled':'')+'>'+(inf.box?'<div class="art boxart">🎁</div>':cardArt(PLAYERS[S.deck[ci].id]))+'<span class="ps">'+(inf.box?'🎁 ':'')+PN[inf.pos]+'</span><span class="nm">'+esc(inf.name)+'</span>'+(tk>=0?'<span class="by" style="color:'+col(tk)+'">'+esc(S.names[tk])+' · '+priceOf(ci)+' 🪙</span>':'<span class="ps">&nbsp;</span>')+'</button>';
 }
@@ -1576,7 +1691,7 @@ function renderCoach(){
     var f=S.coachFlip[i], tk=-1;S.coachLog.forEach(function(l){if(l[0]===cid)tk=l[1]});
     if(!f){html+='<button type="button" class="card down" data-a="coachFlip" data-i="'+i+'"><small>тренер</small>★</button>';return}
     var c=COACHES[cid];
-    html+='<button type="button" class="card up box'+(tk>=0?' taken':'')+'" data-a="coachPick" data-i="'+i+'"'+(tk>=0?' disabled style="border-color:'+col(tk)+'"':'')+'><span class="ps">ТРЕНЕР</span><span class="nm">'+esc(c[0])+'</span><span class="coachstyle">'+esc(c[1])+'<br>атака +'+c[2]+' · оборона +'+c[3]+'</span>'+(tk>=0?'<span class="by" style="color:'+col(tk)+'">'+esc(S.names[tk])+'</span>':'')+'</button>';
+    html+='<button type="button" class="card up box'+(tk>=0?' taken':'')+(i===justCoach?' flipin':'')+'" data-a="coachPick" data-i="'+i+'"'+(tk>=0?' disabled style="border-color:'+col(tk)+'"':'')+'><span class="ps">ТРЕНЕР</span><span class="nm">'+esc(c[0])+'</span><span class="coachstyle">'+esc(c[1])+'<br>атака +'+c[2]+' · оборона +'+c[3]+'</span>'+(tk>=0?'<span class="by" style="color:'+col(tk)+'">'+esc(S.names[tk])+'</span>':'')+'</button>';
   });
   html+='</div>';
   var done=S.coachLog.length>=S.n;
@@ -1604,7 +1719,7 @@ function renderBoxes(){
   S.boxes.forEach(function(b,i){
     var who=boxOwner(i);
     var lbl=who>=0?'взял: '+esc(S.names[who]):'никто не взял', stl=who>=0?' style="border-color:'+col(who)+'"':'';
-    if(!b.open){html+='<button type="button" class="card down" data-a="boxOpen" data-i="'+i+'"'+stl+'><small>🎁 '+PS[b.pos]+' · '+lbl+'</small>?</button>';return}
+    if(!b.open){html+='<button type="button" class="card down tap" data-a="boxOpen" data-i="'+i+'"'+stl+'><small>🎁 '+PS[b.pos]+' · '+lbl+'</small>?</button>';return}
     html+=openCard(PLAYERS[b.pid],who,lbl,' box');
   });
   html+='</div><p style="margin-top:16px"><button class="big amber" type="button" data-a="toBonus"'+(left?' disabled':'')+'>Дальше: +1 игрок</button></p>';
@@ -1615,7 +1730,7 @@ function renderBonus(){
   var html='<div class="panel">'+H('+1 игрок')+'<p class="note">Каждому приходит случайный футболист на то место в схеме, которое осталось пустым. Кому повезло, тому повезло.</p>'+(left>1?'<p><button class="ghost" type="button" data-a="bonusAll">Открыть все подряд</button></p>':'')+'</div><div class="grid2" style="margin-top:12px">';
   S.names.forEach(function(nm,t){
     var id=S.bonus[t];
-    if(id===null)html+='<button type="button" class="card down" style="border-color:'+col(t)+'" data-a="bonusOpen" data-t="'+t+'"><small>'+esc(nm)+' · '+PS[emptyPos(t)]+'</small>+1</button>';
+    if(id===null)html+='<button type="button" class="card down tap" style="border-color:'+col(t)+'" data-a="bonusOpen" data-t="'+t+'"><small>'+esc(nm)+' · '+PS[emptyPos(t)]+'</small>+1</button>';
     else html+=openCard(PLAYERS[id],t,esc(nm));
   });
   html+='</div><p style="margin-top:16px"><button class="big amber" type="button" data-a="toBoost"'+(left?' disabled':'')+'>Дальше: прокачка</button></p>';
@@ -1727,6 +1842,7 @@ function bracketHTML(sim,shown){
     '<div class="brc"><h4>1/2 финала</h4>'+sf.map(function(t){return tieHTML(t,qfDone)}).join('')+'</div>'+
     '<div class="brc"><h4>Финал</h4>'+(sfDone?'<div class="tie"><div class="tr'+(fi<shown&&winnerOf(f)===f.h?' win':'')+'">'+teamTag(f.h)+'</div><div class="tr'+(fi<shown&&winnerOf(f)===f.a?' win':'')+'">'+teamTag(f.a)+'</div><div class="note">'+(fi<shown?'<b>'+f.gh+':'+f.ga+'</b>'+(f.pen?' пен '+f.pen[0]+':'+f.pen[1]:''):'один матч')+'</div></div>':tieHTML(null,false))+'</div></div>';
 }
+function champHTML(sim){var ch=champion(sim);return '<div class="champ" style="--c:'+col(ch)+'"><small>Чемпион · победа записана в рейтинг</small><div>'+esc(S.names[ch])+'</div></div>'}
 function awardsHTML(sim){
   var aw=awards(sim);
   function nm(l){return l.map(function(id){return esc(PLAYERS[id].n)}).join(', ')}
@@ -1743,8 +1859,7 @@ function awardsHTML(sim){
     items.push(['🟨','Карточки','жёлтых: '+yc+', удалений: '+aw.REDS.length]);
     items.push(['🚑','Травмы',aw.INJ.length?aw.INJ.map(function(o){return esc(PLAYERS[o.p].n)+' ('+mShort(o.m)+')'}).join(', '):'без травм']);
   }
-  return '<div class="champ" style="--c:'+col(aw.ch)+'"><small>Чемпион · победа записана в рейтинг</small><div>'+esc(S.names[aw.ch])+'</div></div>'+
-    '<div class="awards">'+items.map(function(x){return '<div class="aw"><span class="ai">'+x[0]+'</span><span class="an">'+x[1]+'</span><span>'+x[2]+'</span></div>'}).join('')+'</div>';
+  return '<div class="awards">'+items.map(function(x){return '<div class="aw"><span class="ai">'+x[0]+'</span><span class="an">'+x[1]+'</span><span>'+x[2]+'</span></div>'}).join('')+'</div>';
 }
 function renderSim(){
   var tab=S.simTab||8, sim=tab===11?S.sim11:S.sim8, f8=S.sim8?simFmt(S.sim8):fmtOf(8), f11=S.sim11?simFmt(S.sim11):fmtOf(11), fmt=tab===11?f11:f8;
@@ -1758,7 +1873,7 @@ function renderSim(){
     else{
       h+=(left>1?'<p><button class="ghost" type="button" data-a="extraAll">Открыть все подряд</button></p>':'')+'</div><div class="grid2" style="margin-top:12px">';
       S.names.forEach(function(nm,t){S.extra[t].forEach(function(id,k){
-        if(id===null)h+='<button type="button" class="card down" style="border-color:'+col(t)+'" data-a="extraOpen" data-t="'+t+'" data-k="'+k+'"><small>'+esc(nm)+'</small>+'+(k+1)+'</button>';
+        if(id===null)h+='<button type="button" class="card down tap" style="border-color:'+col(t)+'" data-a="extraOpen" data-t="'+t+'" data-k="'+k+'"><small>'+esc(nm)+'</small>+'+(k+1)+'</button>';
         else h+=openCard(PLAYERS[id],t,esc(nm));
       })});
       h+='</div>';
@@ -1778,6 +1893,7 @@ function renderSim(){
   var total=sim.matches.length, shown=sim.shown, done=shown>=total;
   h+='<div class="simctl">'+(done?'<span class="note">Все матчи сыграны</span>':ANIM?'<span class="note">Идёт: '+mLabel(ANIM.m)+'…</span>':'<button class="big" type="button" data-a="simNext">▶ '+(sim.matches[shown].fin?'Сыграть финал':sim.matches[shown].rd?'Сыграть: '+mLabel(sim.matches[shown]):'Сыграть матч '+(shown+1)+(fmt==='series'?'':' из '+total))+'</button> <button class="ghost" type="button" data-a="simAll">Показать всё сразу</button>')+'</div></div>';
   h+=animHTML();
+  if(done)h+=champHTML(sim);
   h+=strengthHTML(sim);
   var tblH;
   if(fmt==='series')tblH='<div class="row-label">Серия</div>'+seriesHTML(sim,shown);
@@ -1840,7 +1956,9 @@ function renderSheet(){
   }
   if(sheet.type==='player'){
     var inf=cardInfo(sheet.ci);title=inf.name;sub=PN[inf.pos]+(S.inc!==false&&!inf.box?' · риск вылета '+exitPct(S.deck[sheet.ci].id)+'%':'');
-    pb='<div class="pricebox"><label class="note" for="price">Итоговая цена, от 1 койна. Кому без койнов, тому бесплатно</label><input class="field" id="price" type="number" min="1" step="1" inputmode="numeric" value="'+esc(sheet.price||'1')+'"></div><div class="perr" id="perr"></div>';
+    pb='<div class="pricebox"><label class="note" for="price">Итоговая цена, от 1 койна. Кому без койнов, тому бесплатно</label>'+
+      '<div class="pstep"><button type="button" class="pm" data-a="priceAdj" data-v="-1" aria-label="Меньше на 1">−</button><input class="field" id="price" type="number" min="1" step="1" inputmode="numeric" value="'+esc(sheet.price||'1')+'"><button type="button" class="pm" data-a="priceAdj" data-v="1" aria-label="Больше на 1">+</button></div>'+
+      '<div class="pquick">'+[1,2,3,5,8,10,15].map(function(v){return '<button type="button" data-a="priceSet" data-v="'+v+'">'+v+'</button>'}).join('')+'</div></div><div class="perr" id="perr"></div>';
     var nt=nextTeam();
     S.names.forEach(function(nm,t){var why=canTake(t,sheet.ci);
       opts+='<button type="button" class="opt'+(t===nt&&!why?' turn-on':'')+'" style="--c:'+col(t)+'" data-a="assign" data-t="'+t+'"'+(why?' disabled':'')+'><span>'+esc(nm)+'</span><small>'+(why||(wallet(t)>0?'💰 '+wallet(t):'0 койнов: бесплатно'))+'</small></button>'});
@@ -1892,7 +2010,16 @@ function renderLB(){
   if(zero.length)h+='<div class="row-label">Игроки без турниров</div><div class="chips">'+zero.map(function(s){var p=LB.players.filter(function(x){return keyOf(x.name)===keyOf(s.name)})[0];return p?'<button type="button" class="chip2" data-a="'+(lbAsk===p.id?'lbDelPDo':'lbDelPAsk')+'" data-v="'+esc(p.id)+'">'+esc(s.name)+(lbAsk===p.id?' — убрать?':' ✕')+'</button>':''}).join('')+'</div>';
   $('#stage').innerHTML=h;
 }
+function stageKey(){return view==='lb'?'lb':!S?'setup':S.stage+(S.stage==='sim'?(S.simTab||8):'')}
 function render(){
+  var key=stageKey(), changed=lastKey!==null&&key!==lastKey;lastKey=key;
+  renderInner();
+  var wr=document.querySelector('.wrap');if(wr)wr.classList.toggle('solo',!S||view==='lb');
+  justFlip=-1;justRound=-1;justCoach=-1;
+  if(justDone||forceTop){var cz=justDone?document.querySelector('.champ'):null;justDone=false;forceTop=false;try{if(cz&&cz.scrollIntoView)cz.scrollIntoView({block:'center',behavior:'smooth'});else window.scrollTo(0,0)}catch(e){}}
+  if(changed){var st=$('#stage');st.classList.remove('stage-in');void st.offsetWidth;st.classList.add('stage-in');try{window.scrollTo(0,0)}catch(e){}}
+}
+function renderInner(){
   renderTop();if(TEST&&!document.getElementById('testbar')){var tb=document.createElement('div');tb.id='testbar';tb.textContent='🧪 ТЕСТОВАЯ ВЕРСИЯ · рейтинг не пишется в общую базу';document.body.insertBefore(tb,document.body.firstChild)}
   if(view==='lb'){renderLB();renderRosters();renderHud();renderSheet();return}
   if(!S){renderSetup();renderRosters();renderHud();renderSheet();return}
@@ -1960,7 +2087,8 @@ function act(a,d,el){
       if(ANIM){ANIM.done=true;ANIM=null}sheet=null;
       if(!S&&!startGame(true))break;
       autoFill(d.v);break;
-    case 'flip':S.flipped[d.ci]=true;save();break;
+    case 'flip':S.flipped[d.ci]=true;justFlip=+d.ci;save();break;
+    case 'priceAdj':case 'priceSet':var pi=$('#price');if(pi&&sheet){var cur=/^\d+$/.test(String(pi.value).trim())?Number(pi.value):0,mw=1;for(var wt=0;wt<S.n;wt++)mw=Math.max(mw,wallet(wt));var nv=Math.min(mw,a==='priceSet'?+d.v:Math.max(1,cur+(+d.v)));pi.value=String(nv);sheet.price=String(nv);var pe3=$('#perr');if(pe3)pe3.textContent=''}return;
     case 'pick':sheet={type:'player',ci:+d.ci,price:'1'};break;
     case 'hudOpen':sheet={type:'team',t:+d.t};break;
     case 'assign':if(sheet&&sheet.type==='player'&&!canTake(+d.t,sheet.ci)){
@@ -1973,10 +2101,10 @@ function act(a,d,el){
       }
       S.log.push([sheet.ci,t,pv]);sheet=null;clickLock=Date.now()+400;save()}break;
     case 'undo':if(canUndo()){S.log.pop();save()}break;
-    case 'nextRound':S.rounds++;save();break;
+    case 'nextRound':S.rounds++;justRound=S.rounds-1;save();break;
     case 'toCoach':S.stage='coach';save();break;
     case 'coachShow':S.coachShown=true;save();break;
-    case 'coachFlip':S.coachFlip[d.i]=true;save();break;
+    case 'coachFlip':S.coachFlip[d.i]=true;justCoach=+d.i;save();break;
     case 'coachPick':sheet={type:'coach',i:+d.i};break;
     case 'coachAssign':if(sheet&&sheet.type==='coach'&&!S.coachLog.some(function(l){return l[1]===+d.t})){S.coachLog.push([S.coachPack[sheet.i],+d.t]);sheet=null;clickLock=Date.now()+400;save()}break;
     case 'undoCoach':S.coachLog.pop();save();break;
@@ -2007,7 +2135,7 @@ function act(a,d,el){
     case 'simAll':if(ANIM){ANIM.done=true;ANIM=null}var sa=S['sim'+S.simTab];if(sa){sa.shown=sa.matches.length;save();recordSim(S.simTab)}break;
     case 'simAgainAsk':simAsk=true;render();return;
     case 'simAgainDo':var md=S.simTab;if(S.rec[md]){lbDelRecord(S.rec[md]);delete S.rec[md]}
-      if(md===11){S.sim11=null;save();break} // в 11×11 перед пересыгровкой можно сменить схемы
+      if(md===11){S.sim11=null;forceTop=true;save();break} // в 11×11 перед пересыгровкой можно сменить схемы
       S['sim'+md]=runTournament(md);save();break;
     case 'copy':
       var ta=$('#out');ta.focus();ta.select();var ok=false;
