@@ -534,10 +534,79 @@ canvas.confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:non
 .nold summary{cursor:pointer;font-weight:700;font-size:14px}
 .nold .nmain{font-size:14px;gap:5px}
 </style>
+<style>
+/* ===== СБОРКА 3.0: церемония, профили, достижения, сезоны, картинка итогов, звук ===== */
+.sndb{padding:8px 10px;font-size:16px;line-height:1;min-width:44px}
+.champacts{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 12px}
+.champacts .big{flex:1 1 200px}
+.plink{background:none;border:0;padding:6px 0;font-weight:700;text-align:left;text-decoration:underline;text-decoration-color:rgba(238,241,255,.35);text-underline-offset:4px;min-height:36px;overflow-wrap:anywhere}
+.plink:hover{text-decoration-color:var(--amber);color:#fff}
+.sheet.profile,.sheet.cer,.sheet.sharesheet{width:min(680px,100%)}
+.ptiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin-top:12px}
+.ptiles div{background:rgba(238,241,255,.06);border:1px solid rgba(238,241,255,.1);border-radius:12px;padding:10px 12px;min-width:0}
+.ptiles b{display:block;font-family:var(--display);font-size:30px;font-weight:900;line-height:1.05;white-space:nowrap}
+.ptiles span{display:block;color:var(--muted);font-size:12px;font-weight:600}
+.achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.ach{display:flex;gap:10px;align-items:center;border:1px solid rgba(238,241,255,.1);border-radius:12px;padding:9px 11px;opacity:.5;min-width:0}
+.ach .aic{font-size:24px;line-height:1;filter:grayscale(1);flex:0 0 auto}
+.ach b{display:block;font-size:14px}.ach div{min-width:0}
+.ach div span{display:block;font-size:12px;color:var(--muted);line-height:1.3}
+.ach.on{opacity:1;border-color:rgba(255,200,87,.55);background:linear-gradient(150deg,rgba(255,200,87,.14),rgba(255,200,87,.03))}
+.ach.on .aic{filter:none}.ach.on b{color:#ffd98a}
+.plist{display:grid;gap:6px}
+.plist>div{display:grid;grid-template-columns:160px 1fr;gap:10px;align-items:baseline;background:rgba(238,241,255,.05);border-radius:12px;padding:9px 12px;font-size:14px;min-width:0}
+.plist .pk{color:var(--muted);font-weight:700;font-size:13px}
+.plist>div>span:last-child{min-width:0;overflow-wrap:anywhere}
+.prow{padding:8px 0;border-bottom:1px solid rgba(238,241,255,.08);font-size:14px}
+.tbl.h2h td:first-child{text-align:left}
+@media (max-width:520px){.plist>div{grid-template-columns:1fr;gap:2px}.ptiles{grid-template-columns:repeat(6,1fr)}.ptiles div{grid-column:span 2}.ptiles div:nth-child(n+4){grid-column:span 3}.ptiles b{font-size:clamp(18px,6.4vw,24px)}.achs{grid-template-columns:1fr}}
+.seg.season button{flex:1 1 150px}
+.schamps{display:flex;flex-wrap:wrap;gap:8px}
+.schamp{display:grid;gap:1px;text-align:left;border:1px solid rgba(238,241,255,.2);background:rgba(238,241,255,.05);border-radius:12px;padding:8px 12px;min-height:44px;min-width:140px}
+.schamp span{font-size:12px;color:var(--muted);font-weight:700}.schamp b{font-size:15px;overflow-wrap:anywhere}.schamp small{font-size:12px;color:var(--muted)}
+.schamp.on{border-color:var(--amber);background:rgba(255,200,87,.12)}
+/* церемония */
+.sheetbg.cerbg{background:rgba(3,6,24,.9)}
+.sheet.cer{text-align:center}
+.cerdots{display:flex;justify-content:center;gap:6px;margin-bottom:10px}
+.cerdots i{width:22px;height:4px;border-radius:9px;background:rgba(238,241,255,.18)}
+.cerdots i.done{background:rgba(255,200,87,.5)}.cerdots i.on{background:var(--amber)}
+.ceric{font-size:44px;line-height:1}
+.sheet.cer h2{font-size:34px;margin:4px 0 12px}
+.cercard{width:min(230px,62vw,34vh);margin:0 auto}
+.cercard .card{text-align:left}
+.cercard.bad .card{filter:saturate(.55)}
+.cerline{margin-top:10px;font-weight:600}
+.sheet.cer .cerbody{min-height:min(440px,56vh)}
+.sheet.profile h2{overflow-wrap:anywhere;font-size:clamp(22px,7.2vw,30px)}
+.cerbody.in .ceric{animation:cerPop .5s var(--ease) both}
+.cerbody.in h2{animation:cerUp .4s var(--ease) .08s both}
+.cerbody.in .cercard,.cerbody.in .totp,.cerbody.in .cerch{animation:cerCard .6s var(--ease) .16s both}
+.cerbody.in .cerline{animation:cerUp .4s var(--ease) .4s both}
+@keyframes cerPop{from{transform:scale(.3) rotate(-20deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes cerUp{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+@keyframes cerCard{from{transform:translateY(26px) scale(.86);opacity:0}to{transform:none;opacity:1}}
+.cerbtn{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:8px;margin:16px auto 0;max-width:460px}
+.cerbtn button{padding-left:6px;padding-right:6px;white-space:nowrap}.cerbtn .ghost[disabled]{opacity:.3;cursor:default}
+@media (max-width:380px){.cerbtn .ghost{font-size:12px}}
+.cerch{text-align:left;margin:0 0 4px}
+.sheet.cer .cerbtn{position:sticky;bottom:-22px;background:var(--navy2);padding:10px 0 22px;margin-bottom:-22px;z-index:3}
+@media (max-height:700px){.sheet.cer h2{font-size:24px;margin:2px 0 8px}.ceric{font-size:30px}.cercard{width:min(190px,54vw,30vh)}.totc{padding:4px 7px}.totp{gap:6px;padding:8px 6px}}
+.totp{background:linear-gradient(180deg,#1f7a3b,#155227);border:1px solid rgba(255,255,255,.35);border-radius:16px;padding:12px 8px;display:grid;gap:10px}
+.totr{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.totc{background:rgba(6,20,10,.72);border-radius:10px;border-bottom:3px solid var(--c);padding:6px 9px;min-width:0;max-width:150px}
+.totc b{display:block;font-size:14px;overflow-wrap:anywhere}.totc span{display:block;font-size:11px;color:#cfe8d6;overflow-wrap:anywhere}
+/* картинка итогов */
+.shareimg{display:block;width:100%;max-height:62vh;object-fit:contain;border-radius:14px;margin-top:10px;background:#0a0f2e;-webkit-touch-callout:default;user-select:auto}
+.sharebtns{display:flex;gap:10px;flex-wrap:wrap}
+a.big{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px}
+@media (max-width:560px){.topbtns{gap:6px}.sndb{padding:8px 8px;min-width:40px}}
+@media (prefers-reduced-motion:reduce){.cerbody.in .ceric,.cerbody.in h2,.cerbody.in .cercard,.cerbody.in .totp,.cerbody.in .cerch,.cerbody.in .cerline{animation:none}}
+</style>
 <header class="top">
   <div class="top-row">
     <div class="brand"><img class="logo" src="icon-192.png" alt="" width="46" height="46"><div><h1>Битва составов <button class="ver" data-a="verOpen" id="btnVer" type="button" aria-label="Что нового в этой сборке"></button></h1><div class="sub" id="subTheme"></div></div></div>
-    <div class="topbtns"><button class="ghost" data-a="lbToggle" id="btnLb" type="button">🏆 Рейтинг</button><button class="ghost" data-a="resetAsk" id="btnReset" type="button">Новая игра</button></div>
+    <div class="topbtns"><button class="ghost sndb" data-a="sndToggle" id="btnSnd" type="button" aria-label="Звук">🔊</button><button class="ghost" data-a="lbToggle" id="btnLb" type="button">🏆 Рейтинг</button><button class="ghost" data-a="resetAsk" id="btnReset" type="button">Новая игра</button></div>
   </div>
   <nav class="steps" id="steps" aria-label="Этапы"></nav>
 </header>
@@ -548,8 +617,9 @@ canvas.confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:non
 <div id="hud"></div>
 <div id="sheetHost"></div>
 <div id="fxHost"></div>
-<script>var FACES=[[240, 207, "faces/f00.webp"], [240, 205, "faces/f01.webp"], [240, 199, "faces/f02.webp"], [240, 205, "faces/f03.webp"], [240, 209, "faces/f04.webp"], [240, 206, "faces/f05.webp"], [240, 204, "faces/f06.webp"], [240, 206, "faces/f07.webp"], [240, 236, "faces/f08.webp"], [240, 236, "faces/f09.webp"], [240, 236, "faces/f10.webp"], [240, 238, "faces/f11.webp"], [240, 205, "faces/f12.webp"], [240, 233, "faces/f13.webp"], [240, 208, "faces/f14.webp"], [240, 233, "faces/f15.webp"], [240, 228, "faces/f16.webp"], [240, 230, "faces/f17.webp"], [240, 229, "faces/f18.webp"], [240, 231, "faces/f19.webp"], [240, 227, "faces/f20.webp"], [240, 204, "faces/f21.webp"], [240, 218, "faces/f22.webp"], [240, 226, "faces/f23.webp"], [240, 229, "faces/f24.webp"], [240, 202, "faces/f25.webp"], [240, 222, "faces/f26.webp"], [240, 230, "faces/f27.webp"], [240, 229, "faces/f28.webp"], [240, 226, "faces/f29.webp"], [240, 218, "faces/f30.webp"], [240, 230, "faces/f31.webp"], [240, 198, "faces/f32.webp"], [240, 199, "faces/f33.webp"], [240, 206, "faces/f34.webp"], [240, 196, "faces/f35.webp"], [240, 207, "faces/f36.webp"], [240, 200, "faces/f37.webp"], [240, 204, "faces/f38.webp"], [240, 200, "faces/f39.webp"], [240, 201, "faces/f40.webp"], [240, 200, "faces/f41.webp"], [240, 199, "faces/f42.webp"], [240, 199, "faces/f43.webp"], [240, 196, "faces/f44.webp"], [240, 206, "faces/f45.webp"], [240, 204, "faces/f46.webp"], [240, 198, "faces/f47.webp"], [240, 237, "faces/f48.webp"], [240, 224, "faces/f49.webp"], [240, 234, "faces/f50.webp"], [240, 236, "faces/f51.webp"], [240, 234, "faces/f52.webp"], [240, 226, "faces/f53.webp"], [240, 240, "faces/f54.webp"], [240, 231, "faces/f55.webp"], [240, 236, "faces/f56.webp"], [240, 229, "faces/f57.webp"], [240, 235, "faces/f58.webp"], [240, 232, "faces/f59.webp"], [240, 233, "faces/f60.webp"], [240, 230, "faces/f61.webp"], [240, 240, "faces/f62.webp"], [240, 233, "faces/f63.webp"], [240, 196, "faces/f64.webp"], [240, 217, "faces/f65.webp"], [240, 202, "faces/f66.webp"], [240, 204, "faces/f67.webp"], [240, 214, "faces/f68.webp"], [240, 231, "faces/f69.webp"], [240, 202, "faces/f70.webp"], [240, 207, "faces/f71.webp"], [240, 211, "faces/f72.webp"], [240, 202, "faces/f73.webp"], [240, 212, "faces/f74.webp"], [240, 196, "faces/f75.webp"], [240, 197, "faces/f76.webp"], [240, 209, "faces/f77.webp"], [240, 213, "faces/f78.webp"], [240, 203, "faces/f79.webp"], [240, 230, "faces/f80.webp"], [240, 225, "faces/f81.webp"], [240, 229, "faces/f82.webp"], [240, 221, "faces/f83.webp"], [240, 223, "faces/f84.webp"], [240, 227, "faces/f85.webp"], [240, 230, "faces/f86.webp"], [240, 225, "faces/f87.webp"], [240, 224, "faces/f88.webp"], [240, 224, "faces/f89.webp"], [240, 223, "faces/f90.webp"], [240, 228, "faces/f91.webp"], [240, 223, "faces/f92.webp"], [240, 228, "faces/f93.webp"], [240, 223, "faces/f94.webp"], [240, 228, "faces/f95.webp"], [240, 210, "faces/f96.webp"], [240, 208, "faces/f97.webp"], [240, 204, "faces/f98.webp"], [240, 206, "faces/f99.webp"], [240, 207, "faces/f100.webp"], [240, 208, "faces/f101.webp"], [240, 205, "faces/f102.webp"], [240, 208, "faces/f103.webp"], [240, 208, "faces/f104.webp"], [240, 210, "faces/f105.webp"], [240, 208, "faces/f106.webp"], [240, 204, "faces/f107.webp"], [240, 208, "faces/f108.webp"], [240, 207, "faces/f109.webp"], [240, 209, "faces/f110.webp"], [240, 206, "faces/f111.webp"], [240, 221, "faces/f112.webp"], [240, 224, "faces/f113.webp"], [240, 221, "faces/f114.webp"], [240, 217, "faces/f115.webp"], [240, 214, "faces/f116.webp"], [240, 222, "faces/f117.webp"], [240, 222, "faces/f118.webp"], [240, 221, "faces/f119.webp"], [240, 224, "faces/f120.webp"], [240, 220, "faces/f121.webp"], [240, 218, "faces/f122.webp"], [240, 221, "faces/f123.webp"], [240, 219, "faces/f124.webp"], [240, 218, "faces/f125.webp"], [240, 219, "faces/f126.webp"], [240, 216, "faces/f127.webp"]];</script>
-<script src="config.js?v=74492"></script>
+<script>var FACES=[[240, 207, "faces/f00.webp"], [240, 205, "faces/f01.webp"], [240, 199, "faces/f02.webp"], [240, 205, "faces/f03.webp"], [240, 209, "faces/f04.webp"], [240, 206, "faces/f05.webp"], [240, 204, "faces/f06.webp"], [240, 206, "faces/f07.webp"], [240, 236, "faces/f08.webp"], [240, 236, "faces/f09.webp"], [240, 236, "faces/f10.webp"], [240, 238, "faces/f11.webp"], [240, 205, "faces/f12.webp"], [240, 233, "faces/f13.webp"], [240, 208, "faces/f14.webp"], [240, 233, "faces/f15.webp"], [240, 228, "faces/f16.webp"], [240, 230, "faces/f17.webp"], [240, 229, "faces/f18.webp"], [240, 231, "faces/f19.webp"], [240, 227, "faces/f20.webp"], [240, 204, "faces/f21.webp"], [240, 218, "faces/f22.webp"], [240, 226, "faces/f23.webp"], [240, 229, "faces/f24.webp"], [240, 202, "faces/f25.webp"], [240, 222, "faces/f26.webp"], [240, 230, "faces/f27.webp"], [240, 229, "faces/f28.webp"], [240, 226, "faces/f29.webp"], [240, 218, "faces/f30.webp"], [240, 230, "faces/f31.webp"], [240, 198, "faces/f32.webp"], [240, 199, "faces/f33.webp"], [240, 206, "faces/f34.webp"], [240, 196, "faces/f35.webp"], [240, 207, "faces/f36.webp"], [240, 200, "faces/f37.webp"], [240, 204, "faces/f38.webp"], [240, 200, "faces/f39.webp"], [240, 201, "faces/f40.webp"], [240, 200, "faces/f41.webp"], [240, 199, "faces/f42.webp"], [240, 199, "faces/f43.webp"], [240, 196, "faces/f44.webp"], [240, 206, "faces/f45.webp"], [240, 204, "faces/f46.webp"], [240, 198, "faces/f47.webp"], [240, 237, "faces/f48.webp"], [240, 224, "faces/f49.webp"], [240, 234, "faces/f50.webp"], [240, 236, "faces/f51.webp"], [240, 234, "faces/f52.webp"], [240, 226, "faces/f53.webp"], [240, 240, "faces/f54.webp"], [240, 231, "faces/f55.webp"], [240, 236, "faces/f56.webp"], [240, 229, "faces/f57.webp"], [240, 235, "faces/f58.webp"], [240, 232, "faces/f59.webp"], [240, 233, "faces/f60.webp"], [240, 230, "faces/f61.webp"], [240, 240, "faces/f62.webp"], [240, 233, "faces/f63.webp"], [240, 196, "faces/f64.webp"], [240, 217, "faces/f65.webp"], [240, 202, "faces/f66.webp"], [240, 204, "faces/f67.webp"], [240, 214, "faces/f68.webp"], [240, 231, "faces/f69.webp"], [240, 202, "faces/f70.webp"], [240, 207, "faces/f71.webp"], [240, 211, "faces/f72.webp"], [240, 202, "faces/f73.webp"], [240, 212, "faces/f74.webp"], [240, 196, "faces/f75.webp"], [240, 197, "faces/f76.webp"], [240, 209, "faces/f77.webp"], [240, 213, "faces/f78.webp"], [240, 203, "faces/f79.webp"], [240, 230, "faces/f80.webp"], [240, 225, "faces/f81.webp"], [240, 229, "faces/f82.webp"], [240, 221, "faces/f83.webp"], [240, 223, "faces/f84.webp"], [240, 227, "faces/f85.webp"], [240, 230, "faces/f86.webp"], [240, 225, "faces/f87.webp"], [240, 224, "faces/f88.webp"], [240, 224, "faces/f89.webp"], [240, 223, "faces/f90.webp"], [240, 228, "faces/f91.webp"], [240, 223, "faces/f92.webp"], [240, 228, "faces/f93.webp"], [240, 223, "faces/f94.webp"], [240, 228, "faces/f95.webp"], [240, 210, "faces/f96.webp"], [240, 208, "faces/f97.webp"], [240, 204, "faces/f98.webp"], [240, 206, "faces/f99.webp"], [240, 207, "faces/f100.webp"], [240, 208, "faces/f101.webp"], [240, 205, "faces/f102.webp"], [240, 208, "faces/f103.webp"], [240, 208, "faces/f104.webp"], [240, 210, "faces/f105.webp"], [240, 208, "faces/f106.webp"], [240, 204, "faces/f107.webp"], [240, 208, "faces/f108.webp"], [240, 207, "faces/f109.webp"], [240, 209, "faces/f110.webp"], [240, 206, "faces/f111.webp"], [240, 221, "faces/f112.webp"], [240, 224, "faces/f113.webp"], [240, 221, "faces/f114.webp"], [240, 217, "faces/f115.webp"], [240, 214, "faces/f116.webp"], [240, 222, "faces/f117.webp"], [240, 222, "faces/f118.webp"], [240, 221, "faces/f119.webp"], [240, 224, "faces/f120.webp"], [240, 220, "faces/f121.webp"], [240, 218, "faces/f122.webp"], [240, 221, "faces/f123.webp"], [240, 219, "faces/f124.webp"], [240, 218, "faces/f125.webp"], [240, 219, "faces/f126.webp"], [240, 216, "faces/f127.webp"]];
+var SND_SRC={"whistle": "snd/whistle.mp3", "whistle_end": "snd/whistle_end.mp3", "goal": "snd/goal.mp3", "flip": "snd/flip.mp3", "coin": "snd/coin.mp3", "award": "snd/award.mp3", "win": "snd/win.mp3", "champ": "snd/champ.mp3", "rise0": "snd/rise0.mp3", "rev0": "snd/rev0.mp3", "spin": "snd/spin.mp3", "rev1": "snd/rev1.mp3", "rise2": "snd/rise2.mp3", "rev2": "snd/rev2.mp3", "rev3": "snd/rev3.mp3", "rev4": "snd/rev4.mp3"};</script>
+<script src="config.js?v=46344"></script>
 <script>
 var SIDE={"11":"R","12":"L","16":"R","17":"L","18":"R","24":"L","44":"L","47":"L","50":"L","51":"R","52":"L","55":"R","56":"R","57":"L","69":"R","75":"R","77":"L","80":"R","82":"L","98":"R","99":"R","110":"R","112":"L","126":"L","128":"L","129":"L","130":"R","131":"R","134":"L","135":"R","136":"R","161":"L","166":"R","169":"L","172":"L","186":"R","187":"L","190":"L","198":"R","199":"L","221":"R","223":"L","224":"L","225":"L","229":"R","244":"L","245":"R","246":"R","248":"R","249":"L","254":"L","276":"R","280":"R","281":"L","282":"L","283":"R","285":"R","304":"R","305":"L","309":"R","312":"R","324":"R","337":"R","338":"L","358":"L","359":"R","363":"R","364":"R","367":"L","369":"L","370":"L","374":"R","381":"L","386":"L","394":"L","395":"R","401":"R","403":"R","405":"L","421":"L","422":"R","423":"R","430":"R","453":"R","454":"L","455":"L","457":"L","458":"L","471":"R","472":"L","474":"R","475":"R","476":"L","478":"L","479":"R","494":"L","496":"R","497":"R","498":"R","500":"L","506":"L","518":"R","520":"L","522":"R","523":"R","528":"R","530":"R","539":"R","549":"R","550":"L","552":"R","558":"R","590":"L","591":"R","592":"L","614":"R","620":"R","622":"R","624":"L","626":"L","627":"L","644":"L","649":"L","651":"R","654":"L","658":"L","670":"L","671":"L","673":"R","674":"L","689":"L","691":"L","692":"R","701":"R","704":"L","705":"R","706":"R","711":"L","717":"R","721":"R","722":"R","723":"R","724":"L","725":"L","730":"R","732":"L","734":"R","737":"R","740":"R","745":"L","746":"R"};
 var TRAITS={"241":[2.3,1],"468":[2.3,1],"314":[2.3,1],"382":[2.3,1],"438":[2.3,1],"437":[2.3,1],"311":[2.3,1],"574":[2.3,1],"519":[2.3,1],"144":[2.0,1],"284":[2.0,1],"578":[2.0,1],"678":[2.0,1],"317":[2.0,2.1],"72":[2.0,1],"623":[2.0,1],"433":[2.0,1],"86":[2.0,1],"247":[2.0,1],"695":[2.0,1],"71":[2.0,1],"76":[2.0,1],"714":[2.0,1],"749":[2.0,1],"341":[2.0,1],"73":[2.0,1],"74":[1.7,1],"373":[1.7,1],"315":[1.7,1],"85":[1.7,1],"26":[1.7,0.6],"28":[1.7,1],"79":[1.7,1],"78":[1.7,1],"569":[1.7,1],"570":[1.7,1],"164":[1.7,1],"443":[1.7,1],"385":[1.7,0.4],"490":[1.7,1],"540":[1.7,1],"640":[1.7,1],"744":[1.7,1],"534":[1.7,1],"81":[1.7,1],"77":[1.7,1],"586":[1.7,1],"134":[1.7,1],"367":[1.7,1],"375":[1.7,1],"417":[1.7,1],"613":[1.7,1],"258":[1.4,1],"391":[1.4,1],"141":[1.4,1],"659":[1.4,1],"568":[1.4,1],"21":[1.4,1],"356":[1.4,1],"633":[1.4,1],"615":[1.4,1],"243":[1.4,1],"194":[1.4,1],"542":[1.4,2.7],"743":[1.4,1],"630":[1.4,1],"92":[1.4,1],"47":[1.4,2.7],"103":[1.4,1],"653":[1.4,1],"361":[1.4,1],"16":[1.4,0.6],"245":[1.4,1],"259":[1.4,1],"138":[1.4,2.7],"525":[1.4,1],"572":[1.4,1],"634":[1.4,1],"746":[1.4,1],"90":[1.4,1],"497":[1.4,1],"242":[1.4,1.6],"362":[1.4,1],"192":[1.4,1.6],"262":[1.4,1],"97":[1.4,1],"582":[1.4,1],"30":[1.4,1],"37":[1.4,1],"145":[0.6,1.6],"313":[0.6,1],"256":[0.6,1],"297":[0.6,0.6],"378":[0.6,1],"371":[0.6,0.4],"99":[0.6,0.6],"381":[0.6,1],"355":[0.6,1],"202":[0.6,0.6],"628":[0.6,0.6],"185":[0.6,1],"27":[0.6,2.1],"549":[0.6,0.4],"670":[0.6,1],"186":[0.35,0.6],"273":[0.35,1],"257":[0.35,1],"307":[0.35,1],"377":[0.35,1],"159":[0.35,1],"389":[0.05,1],"368":[1,3.4],"383":[1,3.4],"224":[1,3.4],"453":[1,3.4],"166":[1,3.4],"428":[1,3.4],"401":[1,3.4],"392":[1,3.4],"43":[1,3.4],"132":[1,3.4],"264":[1,3.4],"686":[1,3.4],"636":[1,3.4],"151":[1,3.4],"711":[1,3.4],"706":[1,3.4],"83":[1,3.4],"447":[1,3.4],"404":[1,2.7],"541":[1,2.7],"492":[1,2.7],"452":[1,2.7],"427":[1,2.7],"172":[1,2.7],"263":[1,2.7],"387":[1,2.7],"133":[1,2.7],"57":[1,2.7],"88":[1,2.7],"715":[1,2.7],"455":[1,2.7],"23":[1,2.7],"206":[1,2.7],"589":[1,2.7],"109":[1,2.7],"337":[1,2.7],"146":[1,2.7],"532":[1,2.7],"521":[1,2.7],"329":[1,2.7],"699":[1,2.7],"698":[1,2.7],"713":[1,2.7],"197":[1,2.7],"476":[1,2.7],"454":[1,2.7],"665":[1,2.7],"102":[1,2.1],"161":[1,2.1],"208":[1,2.1],"205":[1,2.1],"127":[1,2.1],"571":[1,2.1],"175":[1,2.1],"501":[1,2.1],"365":[1,2.1],"580":[1,2.1],"316":[1,2.1],"300":[1,2.1],"139":[1,2.1],"440":[1,2.1],"692":[1,2.1],"691":[1,2.1],"31":[1,2.1],"478":[1,2.1],"472":[1,2.1],"195":[1,2.1],"215":[1,2.1],"696":[1,2.1],"54":[1,2.1],"745":[1,2.1],"229":[1,2.1],"386":[1,2.1],"435":[1,2.1],"430":[1,2.1],"679":[1,1.6],"301":[1,1.6],"105":[1,1.6],"450":[1,1.6],"434":[1,1.6],"436":[1,1.6],"459":[1,1.6],"420":[1,1.6],"424":[1,1.6],"130":[1,1.6],"191":[1,1.6],"411":[1,1.6],"173":[1,1.6],"225":[1,1.6],"687":[1,1.6],"203":[1,1.6],"357":[1,1.6],"48":[1,1.6],"275":[1,1.6],"481":[1,1.6],"469":[1,1.6],"199":[1,1.6],"140":[1,1.6],"451":[1,1.6],"688":[1,1.6],"150":[1,1.6],"287":[1,0.6],"629":[1,0.6],"518":[1,0.6],"204":[1,0.6],"231":[1,0.6],"69":[1,0.4],"494":[1,0.4],"222":[1,0.4],"643":[1,0.4],"483":[1,0.4],"160":[1,0.4],"484":[1,0.4]};
@@ -563,6 +633,16 @@ var COACHES=[["Алекс Фергюсон", "Давление до послед
    большое обновление — первая цифра (v2.0 → v3.0), обычное — вторая (v2.0 → v2.1).
    main — главные изменения, minor — мелкие (показываются мельче). */
 var CHANGELOG=[
+ {v:'3.0',d:'19.12.2026',
+  main:['Церемония наград после турнира: лучший игрок, бомбардир, вратарь, символическая сборная и провал турнира',
+   'Картинка итогов для чата: чемпион, его состав на поле, счёт финала и бомбардир',
+   'Профиль драфтера: нажмите на имя в рейтинге. Турниры, титулы, покупки и личные встречи',
+   'Достижения: 13 значков, от «Легенды за койн» до «Деревянной ложки»',
+   'Сезоны рейтинга: каждый месяц таблица начинается с нуля, чемпионы сезонов остаются в истории',
+   'Звук: у каждой редкости карточки свой звук открытия, трибуны после гола, свисток, монеты на аукционе, фанфары чемпиону. Выключается кнопкой в шапке'],
+  minor:['В итогах турнира появились сборная и провал турнира',
+   'Таблица футболистов тоже считается по сезонам',
+   'Покупки, личные встречи и часть достижений считаются с турниров этой сборки: у прежних записей таких данных нет']},
  {v:'2.0',d:'18.12.2026',
   main:['Новое название «Битва составов» и новый логотип',
    'Играть можно всемером: от 2 до 7 игроков',
@@ -748,7 +828,7 @@ function newGame(o){
     reserve[p]=av.slice(k);
   }
   boxes.forEach(function(b,i){deck.push({k:'b',i:i})});
-  return {v:5,inc:o.inc!==false,form11:o.names.map(function(){return null}),colors:(o.colors||pickColors()).slice(0,n),bonus:o.names.map(function(){return null}),theme:o.theme,names:o.names,n:n,forms:o.forms,coins:o.coins,stage:'draft',deck:shuffle(deck),flipped:{},rounds:1,log:[],boxes:boxes,reserve:reserve,
+  return {v:5,sid:'s'+Date.now().toString(36)+rnd(1e6).toString(36),inc:o.inc!==false,form11:o.names.map(function(){return null}),colors:(o.colors||pickColors()).slice(0,n),bonus:o.names.map(function(){return null}),theme:o.theme,names:o.names,n:n,forms:o.forms,coins:o.coins,stage:'draft',deck:shuffle(deck),flipped:{},rounds:1,log:[],boxes:boxes,reserve:reserve,
     coachPack:shuffle(COACHES.map(function(c,i){return i})).slice(0,n+2),coachShown:false,coachFlip:{},coachLog:[],
     captain:o.names.map(function(){return null}),boost:o.names.map(function(){return {}}),
     extraOn:false,extra:o.names.map(function(){return [null,null,null]}),sim8:null,sim11:null,simTab:8,rec:{}};
@@ -1104,7 +1184,43 @@ function awards(sim){
   var as=top(function(id){return A[id]||0});
   var gks=sim.teams.map(function(x,t){return {id:x.gk,cs:tcs[t],ga:tga[t],gp:tp[t]}}).sort(function(x,y){return ((x.gp?x.ga/x.gp:9)-(y.gp?y.ga/y.gp:9))||(y.cs-x.cs)||(PLAYERS[y.id].d-PLAYERS[x.id].d)});
   var df=top(function(id){var r=PLAYERS[id].r;if(r!=='CB'&&r!=='FB')return -1e8;var t=teamOf[id];var og=OG.filter(function(o){return o.p===id}).length;return (tp[t]?(tcs[t]*2-tga[t]*0.5)/tp[t]:0)-3*og-2*(RC[id]||0)+PLAYERS[id].d/50});
-  return {G:G,A:A,YC:YC,RC:RC,OG:OG,REDS:REDS,INJ:INJ,ch:ch,mvp:mvp,gl:gl,as:as,gks:gks,df:df,teamOf:teamOf,tcs:tcs,tp:tp};
+  return {G:G,A:A,YC:YC,RC:RC,OG:OG,REDS:REDS,INJ:INJ,ch:ch,mvp:mvp,gl:gl,as:as,gks:gks,df:df,teamOf:teamOf,tcs:tcs,tp:tp,tw:tw,tga:tga};
+}
+/* Вклад футболиста в турнир одним числом: голы, передачи, игра в обороне (сухие матчи и пропущенные), карточки, автоголы.
+   По нему собираются символическая сборная, провал турнира и удачные или провальные покупки в профиле драфтера. */
+var DEF_W={GK:1,CB:.7,FB:.6,DM:.45,CM:.2,W:0,FWD:0};
+function perfMap(sim,aw){
+  var P={},og={};aw.OG.forEach(function(o){og[o.p]=(og[o.p]||0)+1});
+  sim.teams.forEach(function(x,t){x.ids.forEach(function(id){
+    var r=PLAYERS[id].r;
+    P[id]=4*(aw.G[id]||0)+2.5*(aw.A[id]||0)+DEF_W[r]*(2*aw.tcs[t]-.6*aw.tga[t])+.3*aw.tw[t]-3*(aw.RC[id]||0)-.5*(aw.YC[id]||0)-2.5*(og[id]||0);
+  })});
+  return P;
+}
+function priceOfPid(id){for(var ci=0;ci<S.deck.length;ci++)if(takenBy(ci)>=0&&cardPid(ci)===id)return priceOf(ci);return -1}
+var TOT_SHAPE={8:{V:1,D:3,M:3,F:1},11:{V:1,D:4,M:3,F:3}};
+function honors(sim,aw){
+  aw=aw||awards(sim);
+  var P=perfMap(sim,aw), all=[].concat.apply([],sim.teams.map(function(x){return x.ids}));
+  function best(list){return list.slice().sort(function(a,b){return (P[b]-P[a])||(ovrNow(b)-ovrNow(a))||(a-b)})}
+  var shape=TOT_SHAPE[sim.mode]||TOT_SHAPE[8], tot=[], used={};
+  ['V','D','M','F'].forEach(function(pos){best(all.filter(function(id){return PLAYERS[id].pos===pos})).slice(0,shape[pos]).forEach(function(id){tot.push(id);used[id]=1})});
+  var want=sim.mode===11?11:8;
+  if(tot.length<want)best(all.filter(function(id){return !used[id]&&PLAYERS[id].pos!=='V'})).slice(0,want-tot.length).forEach(function(id){tot.push(id)});
+  // провал: от кого ждали больше всего (рейтинг, цена, амплуа), а получили меньше всего
+  var EXP_W={FWD:1.4,W:1.25,CM:.9,DM:.5,FB:.3,CB:.25}, flop=null, fv=-1e9, inTot={}, ogs={};
+  tot.forEach(function(id){inTot[id]=1});aw.OG.forEach(function(o){ogs[o.p]=(ogs[o.p]||0)+1});
+  // кандидаты: атакующие и центральные полузащитники; защитник или опорник попадает сюда только с удалением или автоголом
+  var cand=all.filter(function(id){var r=PLAYERS[id].r;return r!=='GK'&&!inTot[id]&&aw.mvp.l.indexOf(id)<0&&!(aw.gl.v>0&&aw.gl.l.indexOf(id)>=0)&&(r==='FWD'||r==='W'||r==='CM'||aw.RC[id]||ogs[id])});
+  // если подходящих нет, ограничения снимаются по одному: сначала амплуа, потом сборная и награды
+  if(!cand.length)cand=all.filter(function(id){return PLAYERS[id].r!=='GK'&&!inTot[id]&&aw.mvp.l.indexOf(id)<0&&!(aw.gl.v>0&&aw.gl.l.indexOf(id)>=0)});
+  if(!cand.length)cand=all.filter(function(id){return PLAYERS[id].r!=='GK'});
+  cand.forEach(function(id){
+    var r=PLAYERS[id].r, t=aw.teamOf[id], own=4*(aw.G[id]||0)+2.5*(aw.A[id]||0)+(r==='CB'||r==='FB'||r==='DM'?1.2*aw.tcs[t]:0)-3*(aw.RC[id]||0)-.5*(aw.YC[id]||0)-2.5*(ogs[id]||0);
+    var pr=priceOfPid(id), ex=(Math.max(0,ovrNow(id)-78)*.35+Math.max(0,pr)*.3)*EXP_W[r], v=ex-own;
+    if(v>fv+1e-9||(Math.abs(v-fv)<1e-9&&flop!==null&&ovrNow(id)>ovrNow(flop))){fv=v;flop=id}
+  });
+  return {P:P,tot:tot,flop:flop,mvp:aw.mvp.l[0],gl:aw.gl.v>0?aw.gl.l[0]:null,gk:aw.gks[0].id,aw:aw};
 }
 function minStr(e){return e.et?e.m+"'":(e.m>90?"90+"+(e.m-90)+"'":e.m+"'")}
 function evLine(e){var s=minStr(e)+' '+PLAYERS[e.p].n;if(e.og)s+=' (а/г)';if(e.pen)s+=' (пен)';if(e.as!==undefined)s+=' ← '+PLAYERS[e.as].n;return s}
@@ -1130,6 +1246,9 @@ function summaryText(sim){
   out.push('Защитник: '+aw.df.l.map(function(id){return PLAYERS[id].n}).join(', '));
   var anti=aw.OG.map(function(o){return PLAYERS[o.p].n+' (автогол)'}).concat(aw.REDS.map(function(o){return PLAYERS[o.p].n+' (удаление)'}));
   out.push('Антигерой: '+(anti.length?anti.join(', '):'нет'));
+  var hn=honors(sim,aw);
+  out.push('Сборная турнира: '+hn.tot.map(function(id){return PLAYERS[id].n}).join(', '));
+  out.push('Провал турнира: '+PLAYERS[hn.flop].n+' ('+S.names[aw.teamOf[hn.flop]]+')');
   return out.join('\n');
 }
 
@@ -1196,11 +1315,12 @@ function lbInit(){
   lbLoadLocal();
   if(lbOn()){lbSync();window.addEventListener('online',lbSync);setInterval(function(){if(navigator.onLine!==false)lbSync()},60000)}
 }
-function lbStats(){
+function lbStats(recs){
+  recs=recs||LB.records;
   var M={};
-  function get(n){var k=keyOf(n);if(!M[k])M[k]={name:String(n).trim(),T:0,titles:0,second:0,W:0,D:0,L:0,GF:0,GA:0};return M[k]}
+  function get(n,ts){var k=keyOf(n);if(!M[k])M[k]={name:String(n).trim(),nts:-1,T:0,titles:0,second:0,W:0,D:0,L:0,GF:0,GA:0};if(ts!==undefined&&ts>=M[k].nts){M[k].nts=ts;M[k].name=String(n).trim()}return M[k]}
   LB.players.forEach(function(p){get(p.name)});
-  LB.records.forEach(function(r){r.teams.forEach(function(x){var s=get(x.name);s.T++;if(x.place===1)s.titles++;if(x.place===2)s.second++;s.W+=x.W;s.D+=x.D;s.L+=x.L;s.GF+=x.GF;s.GA+=x.GA})});
+  recs.forEach(function(r){r.teams.forEach(function(x){var s=get(x.name,r.ts);s.T++;if(x.place===1)s.titles++;if(x.place===2)s.second++;s.W+=x.W;s.D+=x.D;s.L+=x.L;s.GF+=x.GF;s.GA+=x.GA})});
   return Object.keys(M).map(function(k){var s=M[k];s.pct=s.T?Math.round(100*s.titles/s.T):0;return s})
     .sort(function(a,b){return (b.titles-a.titles)||(b.pct-a.pct)||((3*b.W+b.D)-(3*a.W+a.D))||((b.GF-b.GA)-(a.GF-a.GA))||a.name.localeCompare(b.name)});
 }
@@ -1215,20 +1335,31 @@ function fpStats(sim,aw){
 }
 function recordSim(mode){
   var sim=S['sim'+mode];if(!sim||sim.shown<sim.matches.length||S.rec[mode])return;
-  var places=placesOf(sim), st=statsOf(sim), fmt=simFmt(sim), last=sim.matches[sim.matches.length-1], aw=awards(sim);
+  var places=placesOf(sim), st=statsOf(sim), fmt=simFmt(sim), last=sim.matches[sim.matches.length-1], aw=awards(sim), hn=honors(sim,aw);
   var fin=null;
   if(fmt==='series')fin='серия '+Math.max(last.ser[0],last.ser[1])+':'+Math.min(last.ser[0],last.ser[1]);
   else if(last.fin)fin=S.names[last.h]+' '+last.gh+':'+last.ga+' '+S.names[last.a]+(last.pen?' (пен '+last.pen[0]+':'+last.pen[1]+')':'');
-  var rec={id:'r'+Date.now().toString(36)+rnd(1e6).toString(36),ts:Date.now(),theme:THEME_BY[S.theme].nm,mode:mode,fmt:fmt,final:fin,champ:S.names[places[0]],
-    teams:places.map(function(t,i){var r=st[t],x={name:S.names[t],place:i+1,W:r.W,D:r.D,L:r.L,GF:r.GF,GA:r.GA};if(fmt==='league'||fmt==='ucl')x.pts=r.pts;return x}),
+  if(!S.sid)S.sid='s'+Date.now().toString(36)+rnd(1e6).toString(36);
+  var ix={};places.forEach(function(t,i){ix[t]=i});
+  function who(id){return id===null||id===undefined?null:[PLAYERS[id].n,ix[aw.teamOf[id]]]}
+  var rec={id:'r'+Date.now().toString(36)+rnd(1e6).toString(36),ts:Date.now(),sid:S.sid,coins:S.coins,theme:THEME_BY[S.theme].nm,mode:mode,fmt:fmt,final:fin,champ:S.names[places[0]],
+    teams:places.map(function(t,i){
+      var r=st[t],x={name:S.names[t],place:i+1,W:r.W,D:r.D,L:r.L,GF:r.GF,GA:r.GA};if(fmt==='league'||fmt==='ucl')x.pts=r.pts;
+      // покупки: [футболист, цена, редкость, вклад в турнир, голы, передачи, из мистери бокса]
+      x.buys=teamCards(t).map(function(ci){var id=cardPid(ci),p=PLAYERS[id];return [p.n,priceOf(ci),p.t,Math.round(hn.P[id]*10)/10,aw.G[id]||0,aw.A[id]||0,S.deck[ci].k==='b'?1:0]});
+      x.left=Math.max(0,wallet(t));
+      return x}),
+    // матчи между драфтерами: [хозяин, гость, голы, голы, победитель или -1]; номера по порядку мест
+    mm:sim.matches.map(function(m){var w=winnerOf(m);return [ix[m.h],ix[m.a],m.gh,m.ga,w<0?-1:ix[w]]}),
+    aw:{mvp:who(hn.mvp),gl:hn.gl===null?null:who(hn.gl).concat([aw.gl.v]),gk:who(hn.gk),flop:who(hn.flop),tot:hn.tot.map(function(id){return PLAYERS[id].n})},
     fp:fpStats(sim,aw)};
   S.rec[mode]=rec.id;save();lbAddRecord(rec);
-  try{if(typeof justDone!=='undefined')justDone=true;if(typeof confetti==='function')confetti(col(places[0]))}catch(e){}
+  try{if(typeof justDone!=='undefined')justDone=true;if(typeof confetti==='function')confetti(col(places[0]));if(typeof snd==='function')setTimeout(function(){snd('champ');snd('goal',.5)},900)}catch(e){}
 }
 /* Таблица лучших футболистов: складывается из всех записанных турниров */
-function fbStats(){
+function fbStats(recs){
   var M={};
-  LB.records.forEach(function(r){(r.fp||[]).forEach(function(x){
+  (recs||LB.records).forEach(function(r){(r.fp||[]).forEach(function(x){
     var s=M[x[0]]||(M[x[0]]={name:x[0],T:0,MP:0,G:0,A:0,MVP:0,CS:0,YC:0,RC:0,CH:0});
     s.T++;s.MP+=x[1];s.G+=x[2];s.A+=x[3];s.MVP+=x[4];s.CS+=x[5];s.YC+=x[6];s.RC+=x[7];s.CH+=x[8];
   })});
@@ -1264,7 +1395,8 @@ function openFx(list){
 function fxReduced(){return !!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)}
 function fxMount(){
   var host=document.getElementById('fxHost'), it=FX.cur, p=PLAYERS[it.pid], t=p.t;
-  FX.stage=0;FX.parts=[];FX.t0=0;FX.burst=false;FX.acc=0;FX.acc2=0;
+  FX.stage=0;FX.parts=[];FX.t0=0;FX.burst=false;FX.acc=0;FX.acc2=0;FX.snd=false;
+  if(typeof sndStop==='function'){sndStop(FX.sb,60);sndStop(SND.rev,260);FX.sb=FX.sr=SND.rev=null} // хвост прошлой карточки не должен звучать поверх новой
   host.innerHTML='<div class="fx fx-t'+t+'" data-a="fxTap">'+
     '<div class="fx-rays"></div><canvas class="fx-cv"></canvas><div class="fx-flash"></div>'+(FX.total>1?'<div class="fx-count">Карточка '+FX.idx+' из '+FX.total+'</div>':'')+
     '<div class="fx-in">'+
@@ -1281,10 +1413,12 @@ function fxMount(){
   if(fxReduced()||!FX.ctx){FX.seq=(FX.seq||0)+1;fxStage(3);return}
   var my=FX.seq=(FX.seq||0)+1; // у каждой карточки свой цикл отрисовки, прежний останавливается
   var tick=function(ts){if(!FX||FX.dead||FX.seq!==my)return;fxLoop(ts);requestAnimationFrame(tick)};
+  if(typeof snd==='function')FX.sb=snd(SND_BUILD[t]); // нарастание по редкости, обрывается в момент появления карточки
   requestAnimationFrame(function(){if(!FX||FX.seq!==my)return;fxStage(1);requestAnimationFrame(tick)});
 }
 function fxStage(n){
   if(!FX)return;FX.stage=n;
+  if(n>=2&&!FX.snd){FX.snd=true;if(typeof snd==='function'){sndStop(FX.sb,90);FX.sb=null;FX.sr=SND.rev=snd('rev'+PLAYERS[FX.cur.pid].t)}}
   var el=FX.el;el.classList.remove('s1','s2','s3');
   if(n>=1)el.classList.add('s1');
   if(n>=2)el.classList.add('s2');
@@ -1361,7 +1495,7 @@ function fxNext(){
   else fxEnd();
 }
 function fxEnd(){
-  if(FX)FX.dead=true;FX=null;
+  if(FX){FX.dead=true;if(typeof sndStop==='function')sndStop(FX.sb,80)}FX=null;
   var host=document.getElementById('fxHost');if(host)host.innerHTML='';
   document.body.classList.remove('fx-open');
 }
@@ -1444,7 +1578,8 @@ function startAnim(idx){
   ANIM.cv=document.createElement('canvas');ANIM.cv.className='pitch';
   ANIM.ctx=ANIM.cv.getContext?ANIM.cv.getContext('2d'):null;
   if(!ANIM.ctx||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)){finishAnim();return}
-  ANIM.holder=nearest(teamPins(m.h,true),.5,.5);
+  ANIM.holder=nearest(teamPins(m.h,true),.5,.5);ANIM.live=Date.now();
+  if(typeof snd==='function')snd('whistle');
   render();
   var ab=document.querySelector('.animbox');if(ab&&ab.scrollIntoView){try{ab.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}}
   requestAnimationFrame(function step(ts){
@@ -1501,6 +1636,7 @@ function goal(){
   if(e.t===A.m.h)A.gh++;else A.ga++;
   say('⚽ ГОЛ! '+PLAYERS[e.p].n+(e.og?' (автогол)':e.pen?' (пенальти)':''),true);
   A.phase='goal';A.celebrate=1.7;A.flash=1;A.flashC=col(e.t);
+  if(typeof snd==='function')SND.goalH=snd('goal')||SND.goalH;
   var sp=pinOf(e.p);if(sp&&!e.og)sp.pulse=1.7;
   A.steps=null;A.shooting=null;A.holder=null;
   A.pins.forEach(function(p){p.wx=p.wy=null});
@@ -1646,9 +1782,384 @@ function animHTML(){
 }
 function mountAnim(){var h=document.getElementById('animHost');if(ANIM&&h&&ANIM.cv.parentNode!==h){h.appendChild(ANIM.cv);animDraw()}}
 function finishAnim(){
-  if(!ANIM||!S){ANIM=null;return}var sim=ANIM.sim;ANIM.done=true;ANIM=null;
+  if(!ANIM||!S){ANIM=null;return}var sim=ANIM.sim,live=ANIM.live;ANIM.done=true;ANIM=null;
+  if(typeof sndStop==='function'){sndStop(SND.goalH,700);SND.goalH=null} // трибуны не шумят после конца матча
+  if(live&&Date.now()-live>2500&&typeof snd==='function')snd('whistle_end'); // при быстром пропуске два свистка подряд не нужны
   if(sim.shown<sim.matches.length)sim.shown++;
   save();recordSim(S.simTab);render();
+}
+
+/* ===== ЗВУК =====
+   Звуки лицензированы на Envato Elements и собраны в sndtools/make.py.
+   Матч: свисток в начале и в конце, стадион после гола. Аукцион: переворот карточки и монеты.
+   Открытие карточки: у каждой редкости своё нарастание и свой звук появления
+   (легенда — нарастание и эпический удар, супер — три ускоряющихся витка и волшебный звон,
+   хороший — блёстки и звон, средний — переворот и мягкий звук, плохой — переворот и облако пыли).
+   Церемония: звук награды на каждом шаге, фанфары чемпиону. Конец турнира: большие фанфары и трибуны.
+   Звук включается после первого касания экрана (так требуют телефоны) и отключается кнопкой в шапке. */
+var SND={on:true,ctx:null,buf:{},loading:false,last:{},
+  vol:{whistle:.35,whistle_end:.4,goal:.55,flip:.5,coin:.4,award:.55,win:.6,champ:.6,rise0:.6,rev0:.75,spin:.5,rev1:.6,rise2:.5,rev2:.55,rev3:.45,rev4:.5}};
+var SND_BUILD=['rise0','spin','rise2','flip','flip']; // что звучит, пока карточка открывается, по редкости
+function sndKey(){return (typeof PFX==='string'?PFX:'')+'fd-snd'}
+try{SND.on=localStorage.getItem(sndKey())!=='0'}catch(e){}
+function sndBytes(src){
+  if(src.indexOf('data:')===0){
+    var b=atob(src.slice(src.indexOf(',')+1)),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);
+    return Promise.resolve(a.buffer);
+  }
+  return fetch(src).then(function(r){if(!r.ok)throw new Error('snd');return r.arrayBuffer()});
+}
+function sndLoad(){
+  if(SND.loading||!SND.ctx||typeof SND_SRC==='undefined')return;SND.loading=true;
+  Object.keys(SND_SRC).forEach(function(k){
+    sndBytes(SND_SRC[k]).then(function(ab){
+      return new Promise(function(res,rej){try{var pr=SND.ctx.decodeAudioData(ab,res,rej);if(pr&&pr.then)pr.then(res,rej)}catch(e){rej(e)}});
+    }).then(function(buf){SND.buf[k]=buf},function(){});
+  });
+}
+function sndUnlock(){
+  if(!SND.on)return;
+  try{
+    if(!SND.ctx){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;SND.ctx=new AC()}
+    if(SND.ctx.state==='suspended'&&SND.ctx.resume)SND.ctx.resume();
+    sndLoad();
+  }catch(e){}
+}
+/* Проиграть звук. Возвращает ручку, которой его можно плавно остановить (sndStop), или null. */
+function snd(name,k){
+  try{
+    if(!SND.on||!SND.ctx||!SND.buf[name]||SND.ctx.state!=='running')return null;
+    var now=Date.now();if(SND.last[name]&&now-SND.last[name]<90)return null;SND.last[name]=now; // не дублировать один звук в одно мгновение
+    var s=SND.ctx.createBufferSource(),g=SND.ctx.createGain();
+    s.buffer=SND.buf[name];g.gain.value=(SND.vol[name]||.5)*(k||1);
+    s.connect(g);g.connect(SND.ctx.destination);s.start(0);
+    return {s:s,g:g};
+  }catch(e){return null}
+}
+function sndStop(h,ms){
+  if(!h||!SND.ctx)return;
+  try{
+    var t=SND.ctx.currentTime,d=(ms||80)/1000;
+    h.g.gain.cancelScheduledValues(t);h.g.gain.setValueAtTime(h.g.gain.value,t);h.g.gain.linearRampToValueAtTime(0,t+d);
+    h.s.stop(t+d+.02);
+  }catch(e){}
+}
+function sndToggle(){
+  SND.on=!SND.on;try{localStorage.setItem(sndKey(),SND.on?'1':'0')}catch(e){}
+  if(SND.on){sndUnlock();setTimeout(function(){snd('coin')},200)}
+  else if(SND.ctx&&SND.ctx.suspend){try{SND.ctx.suspend()}catch(e){}}
+}
+document.addEventListener('pointerdown',sndUnlock,true);
+document.addEventListener('keydown',sndUnlock,true);
+
+/* ===== СЕЗОНЫ, ПРОФИЛИ ДРАФТЕРОВ, ДОСТИЖЕНИЯ, ЦЕРЕМОНИЯ НАГРАД =====
+   Всё считается из записей рейтинга (LB.records), поэтому одинаково на всех телефонах.
+   Записи старых сборок не содержат покупок и матчей: для них работают только места и общий счёт. */
+var MONTHS=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+var lbSeason='cur', cerShown=-1; // 'cur' — текущий сезон, 'all' — всё время, число — прошедший сезон
+function seasonKey(ts){var d=new Date(ts);return d.getFullYear()*12+d.getMonth()}
+function seasonName(k){return MONTHS[k%12]+' '+Math.floor(k/12)}
+function curSeason(){return seasonKey(Date.now())}
+function scopeKey(){return lbSeason==='all'?null:lbSeason==='cur'?curSeason():+lbSeason}
+function scopeRecs(){var k=scopeKey();return k===null?LB.records:LB.records.filter(function(r){return seasonKey(r.ts)===k})}
+/* Прошедшие сезоны и их победители: первый в таблице сезона */
+function seasonChamps(){
+  var by={},cur=curSeason();
+  LB.records.forEach(function(r){var k=seasonKey(r.ts);(by[k]=by[k]||[]).push(r)});
+  return Object.keys(by).map(Number).filter(function(k){return k<cur}).sort(function(a,b){return b-a}).map(function(k){
+    var st=lbStats(by[k]).filter(function(s){return s.T>0});
+    return {k:k,n:by[k].length,top:st[0]||null};
+  });
+}
+function kindOf(r){return r.fmt==='series'?(r.mode===11?'11×11, серия':'8×8, серия'):r.fmt==='ko'?'11×11, плей-офф':(r.mode===11?'11×11':'8×8')}
+var ACH=[
+ ['cup','🏆','Чемпион','Выиграть турнир'],
+ ['dyn','👑','Династия','Три титула подряд'],
+ ['dbl','✌️','Золотой дубль','Выиграть 8×8 и 11×11 в одной игре'],
+ ['inv','🛡️','Непобедимый','Стать чемпионом без единого поражения'],
+ ['wall','🧤','На замке','Три сухих матча подряд в одном турнире'],
+ ['rout','💥','Разгром','Выиграть матч с разницей в 5 мячей и больше'],
+ ['gem','💎','Легенда за койн','Забрать легенду за 1 койн или бесплатно'],
+ ['scout','🔎','Скаут','Футболист не дороже 3 койнов стал лучшим игроком турнира'],
+ ['boot','🎯','Золотая бутса','Твой футболист стал лучшим бомбардиром турнира'],
+ ['sheikh','🤑','Шейх','Отдать за одного футболиста 15 койнов и больше'],
+ ['vet','🎖️','Ветеран','Сыграть 10 турниров'],
+ ['flop','🤡','Трансфер года','Твоя покупка стала провалом турнира'],
+ ['spoon','🥄','Деревянная ложка','Трижды занять последнее место в турнире на троих и больше']];
+function profileOf(name){
+  var k=keyOf(name), recs=LB.records.filter(function(r){return r.teams.some(function(x){return keyOf(x.name)===k})}).sort(function(a,b){return a.ts-b.ts});
+  var P={name:String(name).trim(),T:recs.length,titles:0,second:0,last:0,W:0,D:0,L:0,GF:0,GA:0,fav:[],best:null,worst:null,dear:null,h2h:[],recent:[],ach:{},seasons:0,old:0,withBuys:0};
+  var favM={},seen={},H={},streak=0,sidWin={};
+  function hit(id,ts){var a=P.ach[id]||(P.ach[id]={n:0,ts:ts});a.n++}
+  function opp(n){var ok=keyOf(n);return H[ok]||(H[ok]={name:n,T:0,above:0,M:0,W:0,D:0,L:0,GF:0,GA:0})}
+  recs.forEach(function(r){
+    var me=-1;r.teams.forEach(function(x,i){if(keyOf(x.name)===k)me=i});
+    var x=r.teams[me];P.name=String(x.name).trim();
+    P.W+=x.W;P.D+=x.D;P.L+=x.L;P.GF+=x.GF;P.GA+=x.GA;
+    if(x.place===2)P.second++;
+    if(r.teams.length>1&&x.place===r.teams.length){P.last++;if(r.teams.length>2)P.spoonN=(P.spoonN||0)+1}
+    if(x.place===1){
+      P.titles++;streak++;hit('cup',r.ts);
+      if(streak%3===0)hit('dyn',r.ts);
+      if(x.L===0)hit('inv',r.ts);
+      if(r.sid){var sw=sidWin[r.sid]||(sidWin[r.sid]={});if(!sw[r.mode]){sw[r.mode]=1;if(sw[8]&&sw[11])hit('dbl',r.ts)}}
+    }else streak=0;
+    r.teams.forEach(function(y,j){if(j===me)return;var o=opp(y.name);o.T++;if(x.place<y.place)o.above++});
+    if(r.mm){
+      var dry=0,wall=false;
+      r.mm.forEach(function(m){
+        if(m[0]!==me&&m[1]!==me)return;
+        var home=m[0]===me, oi=home?m[1]:m[0], gf=home?m[2]:m[3], ga=home?m[3]:m[2], o=r.teams[oi]?opp(r.teams[oi].name):null;
+        if(o){o.M++;o.GF+=gf;o.GA+=ga;if(m[4]===me)o.W++;else if(m[4]<0)o.D++;else o.L++}
+        if(m[4]===me&&gf-ga>=5)hit('rout',r.ts);
+        if(ga===0){dry++;if(dry===3&&!wall){wall=true;hit('wall',r.ts)}}else dry=0;
+      });
+    }else P.old++;
+    if(x.buys){
+      P.withBuys++;
+      var sk=r.sid||r.id;
+      x.buys.forEach(function(b){
+        var key=sk+'|'+b[0];
+        if(!seen[key]){
+          seen[key]=1;var f=favM[b[0]]||(favM[b[0]]={name:b[0],n:0,sum:0});f.n++;f.sum+=b[1];
+          if(!P.dear||b[1]>P.dear.price)P.dear={name:b[0],price:b[1],r:r};
+          if(b[2]===0&&b[1]<=1)hit('gem',r.ts);
+          if(b[1]>=15)hit('sheikh',r.ts);
+        }
+        var deal=b[3]-.5*b[1], it={name:b[0],price:b[1],perf:b[3],g:b[4],a:b[5],r:r,deal:deal};
+        if(!P.best||deal>P.best.deal)P.best=it;
+        if(b[1]>=3&&(!P.worst||deal<P.worst.deal))P.worst=it;
+      });
+      if(r.aw){
+        if(r.aw.gl&&r.aw.gl[1]===me)hit('boot',r.ts);
+        if(r.aw.mvp&&r.aw.mvp[1]===me&&x.buys.some(function(b){return b[0]===r.aw.mvp[0]&&b[1]<=3}))hit('scout',r.ts);
+        if(r.aw.flop&&r.aw.flop[1]===me&&x.buys.some(function(b){return b[0]===r.aw.flop[0]}))hit('flop',r.ts);
+      }
+    }
+    P.recent.push({ts:r.ts,kind:kindOf(r),theme:r.theme,place:x.place,n:r.teams.length});
+  });
+  if(P.T>=10)P.ach.vet={n:1,ts:recs[9].ts};
+  if(P.spoonN>=3)P.ach.spoon={n:Math.floor(P.spoonN/3),ts:recs[recs.length-1].ts};
+  if(P.best&&P.worst&&P.best.name===P.worst.name&&P.best.r===P.worst.r)P.worst=null;
+  P.recent=P.recent.reverse().slice(0,6);
+  P.fav=Object.keys(favM).map(function(n){return favM[n]}).sort(function(a,b){return (b.n-a.n)||(b.sum-a.sum)||a.name.localeCompare(b.name)}).slice(0,4);
+  P.h2h=Object.keys(H).map(function(n){return H[n]}).sort(function(a,b){return (b.M-a.M)||(b.T-a.T)||a.name.localeCompare(b.name)});
+  seasonChamps().forEach(function(s){if(s.top&&keyOf(s.top.name)===k)P.seasons++});
+  P.pct=P.T?Math.round(100*P.titles/P.T):0;
+  return P;
+}
+function plural(n,a,b,c){var m=n%100,d=n%10;return (m>=11&&m<=14)?c:d===1?a:(d>=2&&d<=4)?b:c}
+function dealLine(it){
+  return '<b>'+esc(it.name)+'</b> за '+it.price+' 🪙 <span class="note">'+it.g+' '+plural(it.g,'гол','гола','голов')+', '+it.a+' '+plural(it.a,'передача','передачи','передач')+' · '+kindOf(it.r)+', '+fmtDate(it.r.ts)+'</span>';
+}
+function profileHTML(){
+  var P=profileOf(sheet.name), h='', got=0;
+  ACH.forEach(function(a){if(P.ach[a[0]])got++});
+  h+='<h2>'+esc(P.name)+'</h2><div class="note">'+(P.T?'В рейтинге за всё время'+(P.seasons?' · выиграно сезонов: '+P.seasons:''):'Пока без турниров')+'</div>';
+  h+='<div class="ptiles"><div><b>'+P.T+'</b><span>'+plural(P.T,'турнир','турнира','турниров')+'</span></div><div><b>'+P.titles+'</b><span>'+plural(P.titles,'титул','титула','титулов')+'</span></div><div><b>'+P.pct+'%</b><span>побед в турнирах</span></div><div><b>'+P.W+'-'+P.D+'-'+P.L+'</b><span>матчи В-Н-П</span></div><div><b>'+P.GF+':'+P.GA+'</b><span>мячи</span></div></div>';
+  h+='<div class="row-label">Достижения · '+got+' из '+ACH.length+'</div><div class="achs">'+ACH.map(function(a){var g=P.ach[a[0]];
+    return '<div class="ach'+(g?' on':'')+'"><span class="aic">'+a[1]+'</span><div><b>'+a[2]+(g&&g.n>1?' ×'+g.n:'')+'</b><span>'+a[3]+(g?' · '+fmtDate(g.ts):'')+'</span></div></div>'}).join('')+'</div>';
+  h+='<div class="row-label">Покупки</div>';
+  if(!P.withBuys)h+='<p class="note">Покупки начнут считаться с первого турнира, сыгранного в этой сборке.</p>';
+  else{
+    var rep=P.fav.filter(function(f){return f.n>1});
+    h+='<div class="plist">'+
+      '<div><span class="pk">Чаще всего берёт</span><span>'+(rep.length?rep.map(function(f){return '<b>'+esc(f.name)+'</b> ×'+f.n}).join(', '):'пока никого не брал дважды')+'</span></div>'+
+      (P.best?'<div><span class="pk">Лучшая покупка</span><span>'+dealLine(P.best)+'</span></div>':'')+
+      (P.worst?'<div><span class="pk">Провальная покупка</span><span>'+dealLine(P.worst)+'</span></div>':'')+
+      (P.dear?'<div><span class="pk">Самая дорогая</span><span><b>'+esc(P.dear.name)+'</b> за '+P.dear.price+' 🪙 <span class="note">'+fmtDate(P.dear.r.ts)+'</span></span></div>':'')+'</div>';
+  }
+  h+='<div class="row-label">Личные встречи</div>';
+  if(!P.h2h.length)h+='<p class="note">Соперников пока не было.</p>';
+  else h+='<div class="tblwrap"><table class="tbl lbt h2h"><thead><tr><th>Соперник</th><th title="Матчи между вами: победы, ничьи, поражения">В-Н-П</th><th>Мячи</th><th title="В скольких общих турнирах оказался выше соперника">Выше в турнире</th></tr></thead><tbody>'+
+    P.h2h.map(function(o){return '<tr><td><button type="button" class="plink" data-a="profile" data-v="'+esc(o.name)+'">'+esc(o.name)+'</button></td><td>'+(o.M?o.W+'-'+o.D+'-'+o.L:'—')+'</td><td>'+(o.M?o.GF+':'+o.GA:'—')+'</td><td>'+o.above+' из '+o.T+'</td></tr>'}).join('')+'</tbody></table></div>';
+  if(P.old)h+='<p class="note">Матчи, покупки и часть достижений считаются с турниров этой сборки. У более ранних ('+P.old+') известны только места и общий счёт.</p>';
+  if(P.recent.length)h+='<div class="row-label">Последние турниры</div>'+P.recent.map(function(x){return '<div class="prow"><b>'+(x.place===1?'🏆 1':x.place)+'-е место</b> из '+x.n+' <span class="note">'+fmtDate(x.ts)+' · '+x.kind+' · '+esc(x.theme)+'</span></div>'}).join('');
+  return '<div class="sheetbg" data-a="closeSheet"><div class="sheet profile" role="dialog" aria-modal="true" data-stop="1">'+h+'<p><button class="big" type="button" data-a="closeSheet">Закрыть</button></p></div></div>';
+}
+/* Блок сезонов над таблицами рейтинга */
+function seasonBarHTML(){
+  var cur=curSeason(), k=scopeKey(), past=seasonChamps();
+  var h='<div class="seg season" style="margin-top:12px"><button type="button" class="'+(k===cur?'on':'')+'" data-a="lbSeason" data-v="cur">Сезон · '+seasonName(cur)+'</button><button type="button" class="'+(k===null?'on':'')+'" data-a="lbSeason" data-v="all">Всё время</button></div>';
+  if(k!==null&&k!==cur)h+='<p class="note" style="margin-top:8px">Показан прошедший сезон: <b>'+seasonName(k)+'</b>.</p>';
+  else if(k===cur)h+='<p class="note" style="margin-top:8px">Сезон длится календарный месяц. В начале месяца таблица сезона начинается с нуля, а все результаты остаются во «Всё время».</p>';
+  if(past.length)h+='<div class="row-label">Чемпионы сезонов</div><div class="schamps">'+past.map(function(s){
+    return '<button type="button" class="schamp'+(k===s.k?' on':'')+'" data-a="lbSeason" data-v="'+s.k+'"><span>'+seasonName(s.k)+'</span><b>'+(s.top?'👑 '+esc(s.top.name):'—')+'</b><small>'+(s.top?s.top.titles+' '+plural(s.top.titles,'титул','титула','титулов')+' · ':'')+s.n+' '+plural(s.n,'турнир','турнира','турниров')+'</small></button>'}).join('')+'</div>';
+  return h;
+}
+/* Церемония наград: открывается кнопкой под чемпионом, награды показываются по одной */
+function cerSteps(sim){
+  var hn=honors(sim), aw=hn.aw, st=[];
+  function ga(id){var g=aw.G[id]||0,a=aw.A[id]||0;return g+' '+plural(g,'гол','гола','голов')+', '+a+' '+plural(a,'передача','передачи','передач')}
+  st.push({ic:'⭐',t:'Лучший игрок турнира',pid:hn.mvp,line:ga(hn.mvp)});
+  if(hn.gl!==null)st.push({ic:'🎯',t:'Лучший бомбардир',pid:hn.gl,line:aw.gl.v+' '+plural(aw.gl.v,'гол','гола','голов')+(aw.gl.l.length>1?' · столько же ещё у '+(aw.gl.l.length-1):'')});
+  var gk=aw.gks[0];
+  st.push({ic:'🧤',t:'Лучший вратарь',pid:hn.gk,line:gk.ga+' пропущено за '+gk.gp+' '+plural(gk.gp,'матч','матча','матчей')+', сухих: '+gk.cs});
+  st.push({ic:'🌟',t:'Символическая сборная',tot:hn.tot});
+  var pr=priceOfPid(hn.flop), reds=aw.RC[hn.flop]||0;
+  st.push({ic:'📉',t:'Провал турнира',pid:hn.flop,line:(pr>0?'куплен за '+pr+' 🪙 · ':pr===0?'достался бесплатно · ':'')+ga(hn.flop)+(reds?' · удалений: '+reds:''),bad:1});
+  st.push({ic:'🏆',t:'Чемпион',champ:aw.ch});
+  return {st:st,hn:hn};
+}
+function cerHTML(){
+  var sim=S['sim'+sheet.mode];if(!sim)return '';
+  var C=cerSteps(sim), i=Math.min(sheet.i,C.st.length-1), s=C.st[i], aw=C.hn.aw, body='';
+  if(s.tot){
+    body='<div class="totp">'+['F','M','D','V'].map(function(pos){
+      return '<div class="totr">'+s.tot.filter(function(id){return PLAYERS[id].pos===pos}).map(function(id){var t=aw.teamOf[id],g=aw.G[id]||0,a=aw.A[id]||0;
+        return '<div class="totc" style="--c:'+col(t)+'"><b>'+esc(PLAYERS[id].n.split(' ').slice(-1)[0])+'</b><span>'+esc(S.names[t])+(g||a?' · '+g+'+'+a:'')+'</span></div>'}).join('')+'</div>'}).join('')+'</div><p class="note">Под фамилией хозяин футболиста и его голы с передачами.</p>';
+  }else if(s.champ!==undefined){
+    body='<div class="champ cerch" style="--c:'+col(s.champ)+'"><small>Победитель турнира</small><div>'+esc(S.names[s.champ])+'</div></div>'+
+      '<p><button class="big amber" type="button" data-a="shareOpen">📸 Картинка итогов</button></p>';
+  }else{
+    var p=PLAYERS[s.pid], t=aw.teamOf[s.pid];
+    body='<div class="cercard'+(s.bad?' bad':'')+'">'+openCard(p,t,esc(S.names[t]))+'</div><div class="cerline">'+s.line+'</div>';
+  }
+  var last=i===C.st.length-1, fresh=cerShown!==i;cerShown=i;
+  return '<div class="sheetbg cerbg" data-a="closeSheet"><div class="sheet cer" role="dialog" aria-modal="true" data-stop="1">'+
+    '<div class="cerdots">'+C.st.map(function(_,j){return '<i class="'+(j===i?'on':j<i?'done':'')+'"></i>'}).join('')+'</div>'+
+    '<div class="cerbody'+(fresh?' in':'')+'" data-k="'+i+'"><div class="ceric">'+s.ic+'</div><h2>'+s.t+'</h2>'+body+'</div>'+
+    '<p class="cerbtn"><button class="ghost" type="button" data-a="cerPrev"'+(i>0?'':' disabled')+'>← Назад</button>'+(last?'<button class="big" type="button" data-a="closeSheet">Готово</button>':'<button class="big amber" type="button" data-a="cerNext">Дальше</button>')+'<button class="ghost" type="button" data-a="closeSheet"'+(last?' disabled style="visibility:hidden"':'')+'>Пропустить</button></p></div></div>';
+}
+
+/* ===== КАРТИНКА ИТОГОВ =====
+   Одна картинка 1080×1350 для чата: чемпион, его состав на поле, счёт финала, лучший бомбардир.
+   Рисуется на холсте прямо в телефоне, никуда не отправляется, пока игрок сам не нажмёт «Поделиться». */
+var SHARE={url:'',file:null,busy:false,err:'',mode:0};
+function shareImg(src){return new Promise(function(res){if(!src){res(null);return}var im=new Image();im.onload=function(){res(im)};im.onerror=function(){res(null)};im.src=src})}
+/* Где стоит каждый футболист чемпиона: x слева направо, y сверху (чужие ворота) вниз (свои), в долях поля */
+function shareLayout(sim,t){
+  var tm=sim.teams[t], out=[];
+  if(tm.pos){ // 11×11: глубина и ширина из слота схемы
+    tm.ids.forEach(function(id){var ps=tm.pos[id];out.push(ps?{id:id,x:.08+ps[2]*.84,d:ps[1]}:{id:id,x:.5,gk:1})});
+    return out;
+  }
+  var groups={};
+  tm.ids.forEach(function(id){var r=PLAYERS[id].r,g=r==='GK'?'GK':(r==='CB'||r==='FB')?'D':(r==='DM'||r==='CM')?'M':'F';(groups[g]=groups[g]||[]).push(id)});
+  ['F','M','D','GK'].forEach(function(g,row){var arr=lineOrder(groups[g]||[]);arr.forEach(function(id,i){out.push({id:id,x:arr.length===1?.5:.13+.74*i/(arr.length-1),row:row,gk:g==='GK'?1:0})})});
+  return out;
+}
+function shareFit(ctx,txt,maxW,size,min,font){
+  var s=size;do{ctx.font=font.replace('%',s);if(ctx.measureText(txt).width<=maxW)break;s-=4}while(s>min);return s;
+}
+function shareCut(ctx,txt,maxW){
+  if(ctx.measureText(txt).width<=maxW)return txt;
+  while(txt.length>3&&ctx.measureText(txt+'…').width>maxW)txt=txt.slice(0,-1);
+  return txt.replace(/[\s,·]+$/,'')+'…';
+}
+function rrect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function shareFinalLine(sim){
+  var fmt=simFmt(sim), last=sim.matches[sim.matches.length-1], ch=champion(sim), st=statsOf(sim)[ch];
+  if(fmt==='series'){var o=ch===0?1:0;return 'Серия '+Math.max(last.ser[0],last.ser[1])+':'+Math.min(last.ser[0],last.ser[1])+' · соперник: '+S.names[o]}
+  if(last.fin)return 'Финал: '+S.names[last.h]+' '+last.gh+':'+last.ga+' '+S.names[last.a]+(last.pen?' (пен. '+last.pen[0]+':'+last.pen[1]+')':last.et?' (д.в.)':'');
+  return 'Лига: '+st.pts+' '+plural(st.pts,'очко','очка','очков')+' · '+st.W+'В '+st.D+'Н '+st.L+'П · мячи '+st.GF+':'+st.GA;
+}
+function shareDraw(mode){
+  var sim=S['sim'+mode];if(!sim)return Promise.reject(new Error('нет турнира'));
+  var cv=document.createElement('canvas'), W=1080, Hh=1350, ctx=null;cv.width=W;cv.height=Hh;
+  try{ctx=cv.getContext?cv.getContext('2d'):null}catch(e){}
+  if(!ctx)return Promise.reject(new Error('холст недоступен'));
+  var hn=honors(sim), aw=hn.aw, ch=aw.ch, c=col(ch), places=placesOf(sim), lay=shareLayout(sim,ch);
+  var DISP='900 %px "Big Shoulders Display","Arial Narrow",Impact,sans-serif', BODY='600 %px "Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif', BOLD=BODY.replace('600','700');
+  var logoEl=document.querySelector('.logo'), fonts=(document.fonts&&document.fonts.load)?Promise.all([document.fonts.load(DISP.replace('%',80),'Битва'),document.fonts.load(BODY.replace('%',30),'Битва')]).catch(function(){}):Promise.resolve();
+  var faces=lay.map(function(p){var fi=typeof faceOf==='function'?faceOf(p.id):-1;return shareImg(fi>=0?FACES[fi][2]:'')});
+  var wait=new Promise(function(res){setTimeout(res,2500)});
+  return Promise.race([fonts,wait]).then(function(){return Promise.all([shareImg(logoEl?logoEl.src:'')].concat(faces))}).then(function(im){
+    var logo=im[0], g;
+    // фон
+    ctx.fillStyle='#0a0f2e';ctx.fillRect(0,0,W,Hh);
+    g=ctx.createRadialGradient(W*.5,120,40,W*.5,120,900);g.addColorStop(0,c);g.addColorStop(1,'rgba(10,15,46,0)');
+    ctx.globalAlpha=.42;ctx.fillStyle=g;ctx.fillRect(0,0,W,Hh);ctx.globalAlpha=1;
+    // шапка
+    if(logo){ctx.save();rrect(ctx,60,48,76,76,18);ctx.clip();ctx.drawImage(logo,60,48,76,76);ctx.restore()}
+    ctx.textBaseline='alphabetic';ctx.textAlign='left';ctx.fillStyle='#eef1ff';ctx.font=DISP.replace('%',46);ctx.fillText('БИТВА СОСТАВОВ',156,104);
+    ctx.textAlign='right';ctx.fillStyle='#98a3d8';ctx.font=BODY.replace('%',28);var rid=S.rec&&S.rec[mode], rr=rid?LB.records.filter(function(r){return r.id===rid})[0]:null;ctx.fillText(fmtDate(rr?rr.ts:Date.now()),W-60,100);
+    // чемпион
+    ctx.textAlign='left';ctx.fillStyle='#ffc857';ctx.font=BOLD.replace('%',34);ctx.fillText('Чемпион',60,196);
+    var nm=S.names[ch].toUpperCase(), ns=shareFit(ctx,nm,W-120,152,56,DISP);
+    ctx.font=DISP.replace('%',ns);nm=shareCut(ctx,nm,W-120);ctx.fillStyle='#ffffff';ctx.fillText(nm,56,206+ns*.86);
+    var y0=206+ns*.86+18;
+    ctx.fillStyle=c;ctx.fillRect(60,y0,Math.min(W-120,ctx.measureText(nm).width),10);
+    ctx.font=BODY.replace('%',30);ctx.fillStyle='#c9d0f5';
+    ctx.fillText(shareCut(ctx,THEME_BY[S.theme].nm+' · '+fmtName(sim),W-120),60,y0+58);
+    // поле
+    var px=60, py=y0+92, pw=W-120, ph=Hh-py-268;
+    ctx.save();rrect(ctx,px,py,pw,ph,30);ctx.clip();
+    g=ctx.createLinearGradient(0,py,0,py+ph);g.addColorStop(0,'#1f7a3b');g.addColorStop(1,'#155227');ctx.fillStyle=g;ctx.fillRect(px,py,pw,ph);
+    ctx.fillStyle='rgba(255,255,255,.045)';for(var sI=0;sI<7;sI+=2)ctx.fillRect(px,py+sI*ph/7,pw,ph/7);
+    ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=4;
+    ctx.beginPath();ctx.moveTo(px,py+ph*.09);ctx.lineTo(px+pw,py+ph*.09);ctx.stroke();
+    ctx.beginPath();ctx.arc(px+pw/2,py+ph*.09,pw*.1,0,Math.PI*2);ctx.stroke();
+    ctx.strokeRect(px+pw*.28,py+ph*.86,pw*.44,ph*.2);ctx.strokeRect(px+pw*.4,py+ph*.95,pw*.2,ph*.1);
+    ctx.restore();
+    ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=4;rrect(ctx,px,py,pw,ph,30);ctx.stroke();
+    // футболисты: сначала все кружки, потом все фамилии, чтобы подписи не прятались под соседями
+    var big=lay.length>8, R=big?42:50, nGap=big?29:33, nSize=big?23:27, capId=sim.teams[ch].cap;
+    var firstCy=R+18, lastCy=ph-R-nGap-14, dmin=1e9, dmax=-1e9;
+    lay.forEach(function(p){if(p.d!==undefined){dmin=Math.min(dmin,p.d);dmax=Math.max(dmax,p.d)}});
+    lay.forEach(function(p,i){
+      p.im=im[i+1];p.cx=px+p.x*pw;
+      if(p.gk)p.cy=py+lastCy;
+      else if(p.d!==undefined)p.cy=py+firstCy+(dmax-p.d)/((dmax-dmin)||1)*(lastCy-(2*R+nGap+12)-firstCy);
+      else p.cy=py+firstCy+p.row*(lastCy-firstCy)/3;
+    });
+    lay.sort(function(a,b){return a.cy-b.cy});
+    lay.forEach(function(p){
+      var cx=p.cx, cy=p.cy, f=p.im, pl=PLAYERS[p.id];
+      ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(cx,cy+R+4,R*.8,R*.22,0,0,Math.PI*2);ctx.fill();
+      ctx.save();ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.clip();
+      ctx.fillStyle='#0f1640';ctx.fillRect(cx-R,cy-R,R*2,R*2);
+      if(f){var fw=R*2.25, fh=fw*f.height/f.width;ctx.drawImage(f,cx-fw/2,cy-R*.95,fw,fh)}
+      else{ctx.fillStyle=c;ctx.font=DISP.replace('%',R);ctx.textAlign='center';ctx.fillText(pl.n.split(' ').slice(-1)[0].charAt(0),cx,cy+R*.35)}
+      ctx.restore();
+      ctx.strokeStyle=c;ctx.lineWidth=7;ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.stroke();
+      ctx.strokeStyle='#0a0f2e';ctx.lineWidth=3;ctx.beginPath();ctx.arc(cx,cy,R+4.5,0,Math.PI*2);ctx.stroke();
+    });
+    lay.forEach(function(p){
+      var cx=p.cx, cy=p.cy, pl=PLAYERS[p.id], br=big?18:21;
+      ctx.textAlign='center';
+      ctx.fillStyle='#ffc857';ctx.beginPath();ctx.arc(cx+R*.78,cy-R*.72,br,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#0a0f2e';ctx.font=BOLD.replace('%',big?19:22).replace('700','800');ctx.fillText(String(ovrNow(p.id)),cx+R*.78,cy-R*.72+(big?7:8));
+      if(p.id===capId){ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(cx-R*.78,cy-R*.72,br-2,0,Math.PI*2);ctx.fill();ctx.fillStyle='#0a0f2e';ctx.font=BOLD.replace('%',big?19:22).replace('700','800');ctx.fillText('К',cx-R*.78,cy-R*.72+(big?7:8))}
+      var sn=pl.n.split(' ').slice(-1)[0];ctx.font=BOLD.replace('%',nSize);sn=shareCut(ctx,sn,big?150:200);
+      ctx.lineWidth=6;ctx.strokeStyle='rgba(8,30,15,.9)';ctx.lineJoin='round';ctx.strokeText(sn,cx,cy+R+nGap);ctx.fillStyle='#ffffff';ctx.fillText(sn,cx,cy+R+nGap);
+    });
+    // итоги
+    var by=py+ph+62;ctx.textAlign='left';
+    var HEAD=BOLD.replace('700','800'), fl=shareFinalLine(sim), fs=shareFit(ctx,fl,W-120,48,28,HEAD);ctx.font=HEAD.replace('%',fs);ctx.fillStyle='#ffffff';ctx.fillText(fl,60,by);
+    ctx.font=BODY.replace('%',31);
+    function row(lab,val,yy,tail){ctx.font=BODY.replace('%',31);ctx.fillStyle='#98a3d8';ctx.fillText(lab,60,yy);var lw=ctx.measureText(lab+' ').width;ctx.font=BOLD.replace('%',31);ctx.fillStyle='#eef1ff';var tw=tail?ctx.measureText(tail).width:0;ctx.fillText(shareCut(ctx,val,W-120-lw-tw)+(tail||''),60+lw,yy)}
+    if(aw.gl.v>0)row('Бомбардир:',PLAYERS[hn.gl].n+' ('+S.names[aw.teamOf[hn.gl]]+')',by+56,' · '+aw.gl.v+' '+plural(aw.gl.v,'гол','гола','голов'));else row('Бомбардир:','голов не было',by+56);
+    row('Лучший игрок:',PLAYERS[hn.mvp].n+' ('+S.names[aw.teamOf[hn.mvp]]+')',by+102);
+    var rest=places.slice(1).map(function(t,i){return (i+2)+'. '+S.names[t]}).join('   ');
+    var rs=shareFit(ctx,rest,W-120,27,17,BODY);ctx.font=BODY.replace('%',rs);ctx.fillStyle='#98a3d8';ctx.fillText(shareCut(ctx,rest,W-120),60,by+150);
+    return new Promise(function(res,rej){
+      var url='';try{url=cv.toDataURL('image/jpeg',.92)}catch(e){rej(e);return}
+      if(!url||url.length<1000){rej(new Error('картинка не получилась'));return}
+      var done=function(blob){var file=null;try{if(blob&&typeof File==='function')file=new File([blob],'bitva-sostavov-'+new Date().toISOString().slice(0,10)+'.jpg',{type:'image/jpeg'})}catch(e){}res({url:url,file:file})};
+      if(cv.toBlob){try{cv.toBlob(done,'image/jpeg',.92)}catch(e){done(null)}}else done(null);
+    });
+  });
+}
+function shareOpen(mode){
+  if(SHARE.busy)return;
+  SHARE={url:'',file:null,busy:true,err:'',mode:mode};sheet={type:'share'};render();
+  shareDraw(mode).then(function(o){SHARE.url=o.url;SHARE.file=o.file;SHARE.busy=false;if(sheet&&sheet.type==='share')render()},
+    function(e){SHARE.busy=false;SHARE.err='Не получилось нарисовать картинку на этом устройстве. Итоги можно скопировать текстом ниже на странице.';if(sheet&&sheet.type==='share')render()});
+}
+function shareCan(){try{return !!(SHARE.file&&navigator.canShare&&navigator.canShare({files:[SHARE.file]}))}catch(e){return false}}
+function shareDo(){
+  if(!shareCan())return;
+  try{navigator.share({files:[SHARE.file],title:'Битва составов'}).catch(function(){})}catch(e){}
+}
+function shareHTML(){
+  var b;
+  if(SHARE.busy)b='<p class="note">Рисую картинку…</p>';
+  else if(SHARE.err)b='<p class="perr">'+esc(SHARE.err)+'</p>';
+  else b='<img class="shareimg" src="'+SHARE.url+'" alt="Итоги турнира: чемпион и его состав">'+
+    '<p class="sharebtns">'+(shareCan()?'<button class="big amber" type="button" data-a="shareDo">Поделиться</button> ':'')+(TEST?'':'<a class="big" download="bitva-sostavov.jpg" href="'+SHARE.url+'">Скачать</a>')+'</p>'+
+    '<p class="note">'+(TEST?'В тестовой версии внутри Claude скачивание отключено. На сайте здесь кнопки «Поделиться» и «Скачать».':'На iPhone можно зажать картинку и выбрать «Сохранить в Фото».')+'</p>';
+  return '<div class="sheetbg" data-a="closeSheet"><div class="sheet sharesheet" role="dialog" aria-modal="true" data-stop="1"><h2>Картинка итогов</h2>'+b+'<p><button class="ghost" type="button" data-a="closeSheet">Закрыть</button></p></div></div>';
 }
 
 /* ===== ОТРИСОВКА ===== */
@@ -1670,6 +2181,7 @@ function renderTop(){
   var rb=$('#btnReset');rb.textContent=resetAsk?'Точно начать заново?':'Новая игра';rb.dataset.a=resetAsk?'resetDo':'resetAsk';rb.hidden=view==='lb';
   var lb=$('#btnLb');lb.textContent=view==='lb'?'← К игре':'🏆 Рейтинг';
   var bv=$('#btnVer');if(bv)bv.textContent='v'+VERSION;
+  var bs=$('#btnSnd');if(bs){bs.textContent=SND.on?'🔊':'🔇';bs.setAttribute('aria-label',SND.on?'Выключить звук':'Включить звук');bs.setAttribute('aria-pressed',SND.on?'true':'false')}
   $('#subTheme').textContent=S?THEME_BY[S.theme].ic+' '+THEME_BY[S.theme].nm:'Выберите тему, схемы и начинайте';
 }
 function knownNames(){return lbStats().map(function(s){return s.name})}
@@ -1883,7 +2395,7 @@ function bracketHTML(sim,shown){
     '<div class="brc"><h4>1/2 финала</h4>'+sf.map(function(t){return tieHTML(t,qfDone)}).join('')+'</div>'+
     '<div class="brc"><h4>Финал</h4>'+(sfDone?'<div class="tie"><div class="tr'+(fi<shown&&winnerOf(f)===f.h?' win':'')+'">'+teamTag(f.h)+'</div><div class="tr'+(fi<shown&&winnerOf(f)===f.a?' win':'')+'">'+teamTag(f.a)+'</div><div class="note">'+(fi<shown?'<b>'+f.gh+':'+f.ga+'</b>'+(f.pen?' пен '+f.pen[0]+':'+f.pen[1]:''):'один матч')+'</div></div>':tieHTML(null,false))+'</div></div>';
 }
-function champHTML(sim){var ch=champion(sim);return '<div class="champ" style="--c:'+col(ch)+'"><small>Чемпион · победа записана в рейтинг</small><div>'+esc(S.names[ch])+'</div></div>'}
+function champHTML(sim){var ch=champion(sim),rid=S.rec[sim.mode],inLb=!!rid&&LB.records.some(function(r){return r.id===rid});return '<div class="champ" style="--c:'+col(ch)+'"><small>'+(inLb?'Чемпион · победа записана в рейтинг':'Чемпион · запись удалена из рейтинга')+'</small><div>'+esc(S.names[ch])+'</div></div><div class="champacts"><button class="big amber" type="button" data-a="cerOpen">🏅 Церемония наград</button><button class="big" type="button" data-a="shareOpen">📸 Картинка итогов</button></div>'}
 function awardsHTML(sim){
   var aw=awards(sim);
   function nm(l){return l.map(function(id){return esc(PLAYERS[id].n)}).join(', ')}
@@ -1896,6 +2408,9 @@ function awardsHTML(sim){
     ['🧤','Вратарь',esc(PLAYERS[gk.id].n)+' — '+gk.ga+' пропущ., '+gk.cs+' сухих'],
     ['🧱','Защитник',nm(aw.df.l)],
     ['🤡','Антигерой',anti.length?anti.join(', '):'нет: ни автоголов, ни удалений']];
+  var hn=honors(sim,aw);
+  items.splice(5,0,['🌟','Сборная',nm(hn.tot)]);
+  items.push(['📉','Провал',esc(PLAYERS[hn.flop].n)+' ('+esc(S.names[aw.teamOf[hn.flop]])+')']);
   if(S.inc!==false&&sim.matches.some(function(m){return m.inc})){
     items.push(['🟨','Карточки','жёлтых: '+yc+', удалений: '+aw.REDS.length]);
     items.push(['🚑','Травмы',aw.INJ.length?aw.INJ.map(function(o){return esc(PLAYERS[o.p].n)+' ('+mShort(o.m)+')'}).join(', '):'без травм']);
@@ -1997,6 +2512,9 @@ function newsHTML(){
 function renderSheet(){
   var host=$('#sheetHost');
   if(sheet&&sheet.type==='news'){host.innerHTML=newsHTML();return}
+  if(sheet&&sheet.type==='profile'){host.innerHTML=profileHTML();return}
+  if(sheet&&sheet.type==='share'){host.innerHTML=S?shareHTML():'';return}
+  if(sheet&&sheet.type==='cer'){host.innerHTML=S?cerHTML():'';return}
   if(!sheet||!S){host.innerHTML='';return}
   var title,sub,opts='',pb='';
   if(sheet.type==='team'){
@@ -2021,9 +2539,9 @@ function renderSheet(){
 function fmtDate(ts){var d=new Date(ts);return ('0'+d.getDate()).slice(-2)+'.'+('0'+(d.getMonth()+1)).slice(-2)+'.'+d.getFullYear()}
 var FB_SORTS=[['G','⚽ Голы'],['A','🅰️ Передачи'],['GA','Гол+пас'],['MVP','⭐ MVP'],['CH','🏆 Титулы'],['CS','🧤 Сухие'],['RC','🟥 Карточки']];
 function fbHTML(){
-  var st=fbStats();
-  var h='<div class="row-label">Лучшие футболисты</div><p class="note">Складывается из всех турниров, записанных в рейтинг: и 8×8, и 11×11. Обновляется после каждого турнира.</p>';
-  if(!st.length)return h+'<p class="note">Пока пусто. Таблица начнёт заполняться с первого турнира, сыгранного в этой версии игры.</p>';
+  var st=fbStats(scopeRecs()), sk=scopeKey();
+  var h='<div class="row-label">Лучшие футболисты'+(sk===null?'':' · '+seasonName(sk))+'</div><p class="note">Складывается из турниров, записанных в рейтинг: и 8×8, и 11×11. Обновляется после каждого турнира.</p>';
+  if(!st.length)return h+'<p class="note">'+(sk===null?'Пока пусто. Таблица начнёт заполняться с первого сыгранного турнира.':'В этом сезоне турниров ещё не было. Прошлые результаты есть во «Всё время».')+'</p>';
   var key=fbSort;
   st.sort(function(a,b){return (key==='RC'?((b.RC*3+b.YC)-(a.RC*3+a.YC)):(b[key]-a[key]))||(b.GA-a.GA)||(b.MVP-a.MVP)||(a.MP-b.MP)||a.name.localeCompare(b.name)});
   var lim=fbAll?st.length:Math.min(30,st.length);
@@ -2035,27 +2553,29 @@ function fbHTML(){
   return h;
 }
 function renderLB(){
-  var st=lbStats();
+  if(typeof lbSeason==='number'&&!scopeRecs().length)lbSeason='cur';
+  var recsS=scopeRecs(), sk=scopeKey(), st=lbStats(recsS);
   var h='<div class="panel">'+H('Рейтинг','xl')+'<p class="note">Каждый сыгранный турнир записывается сюда автоматически: и 8×8, и 11×11. Титул получает чемпион турнира. Рейтинг общий для всех, кто открывает игру по ссылке.</p>'+
     (lbOn()?'<div class="syncrow"><span class="note">'+(LB.pending.length?'⏳ Не отправлено: '+LB.pending.length+(navigator.onLine===false?' · нет сети, отправится позже':''):(LB.src==='db'?'✅ Синхронизировано':'…'))+'</span>'+
       '<span class="pinbox"><input class="field" id="pin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN компании" value="'+esc(getPin())+'"><button class="ghost" type="button" data-a="pinSave">Сохранить PIN</button> <button class="ghost" type="button" data-a="lbSync">↻</button></span></div>'+
       (LB.err?'<p class="perr">'+esc(LB.err)+'</p>':''):(TEST?'<p class="perr">🧪 Тестовый режим: рейтинг ведётся только в этом браузере и никуда не отправляется.</p>':'<p class="perr">Общая база не подключена: рейтинг хранится только на этом устройстве.</p>'))+
-    '<div class="seg" style="margin-top:12px"><button type="button" class="'+(lbTab==='dr'?'on':'')+'" data-a="lbTab" data-v="dr">Драфтеры</button><button type="button" class="'+(lbTab==='fb'?'on':'')+'" data-a="lbTab" data-v="fb">Футболисты</button></div></div>';
+    '<div class="seg" style="margin-top:12px"><button type="button" class="'+(lbTab==='dr'?'on':'')+'" data-a="lbTab" data-v="dr">Драфтеры</button><button type="button" class="'+(lbTab==='fb'?'on':'')+'" data-a="lbTab" data-v="fb">Футболисты</button></div>'+seasonBarHTML()+'</div>';
   if(lbTab==='fb'){$('#stage').innerHTML=h+fbHTML();return}
-  h+='<div class="row-label">Таблица драфтеров</div>';
+  h+='<div class="row-label">Таблица драфтеров'+(sk===null?'':' · '+seasonName(sk))+'</div>';
+  if(sk!==null&&!recsS.length)h+='<p class="note">В этом сезоне турниров ещё не было. Прошлые результаты есть во «Всё время».</p>';
   if(!st.length)h+='<p class="note">Пока пусто. Сыграйте первый турнир или добавьте игроков ниже.</p>';
-  else h+='<div class="tblwrap"><table class="tbl lbt"><thead><tr><th>#</th><th>Игрок</th><th title="Турниров">Т</th><th title="Титулов">🏆</th><th title="Вторых мест">2-е</th><th title="Процент титулов">%</th><th title="Матчи: победы-ничьи-поражения">В-Н-П</th><th>Мячи</th></tr></thead><tbody>'+
-    st.map(function(s,i){return '<tr><td>'+(i===0&&s.titles?'👑':(i+1))+'</td><td><b>'+esc(s.name)+'</b></td><td>'+s.T+'</td><td><b>'+s.titles+'</b></td><td>'+s.second+'</td><td>'+s.pct+'%</td><td>'+s.W+'-'+s.D+'-'+s.L+'</td><td>'+s.GF+':'+s.GA+'</td></tr>'}).join('')+'</tbody></table></div>';
+  else h+='<p class="note">Нажмите на имя, чтобы открыть профиль: достижения, покупки и личные встречи.</p><div class="tblwrap"><table class="tbl lbt"><thead><tr><th>#</th><th>Игрок</th><th title="Турниров">Т</th><th title="Титулов">🏆</th><th title="Вторых мест">2-е</th><th title="Процент титулов">%</th><th title="Матчи: победы-ничьи-поражения">В-Н-П</th><th>Мячи</th></tr></thead><tbody>'+
+    st.map(function(s,i){return '<tr><td>'+(i===0&&s.titles?'👑':(i+1))+'</td><td><button type="button" class="plink" data-a="profile" data-v="'+esc(s.name)+'">'+esc(s.name)+'</button></td><td>'+s.T+'</td><td><b>'+s.titles+'</b></td><td>'+s.second+'</td><td>'+s.pct+'%</td><td>'+s.W+'-'+s.D+'-'+s.L+'</td><td>'+s.GF+':'+s.GA+'</td></tr>'}).join('')+'</tbody></table></div>';
   h+='<div class="row-label">Добавить игрока</div><div class="addp"><input class="field" id="newp" maxlength="16" placeholder="Имя, например Куантай"><button class="big" type="button" data-a="lbAdd">Добавить</button></div>';
-  var recs=LB.records.slice().sort(function(a,b){return b.ts-a.ts});
-  h+='<div class="row-label">История турниров · '+recs.length+'</div>';
+  var recs=recsS.slice().sort(function(a,b){return b.ts-a.ts});
+  h+='<div class="row-label">История турниров'+(sk===null?'':' · '+seasonName(sk))+' · '+recs.length+'</div>';
   h+=recs.slice(0,60).map(function(r){
     var kind=r.fmt==='series'?(r.mode===11?'11×11, серия':'8×8, серия'):r.fmt==='ko'?'11×11, плей-офф':(r.mode===11?'11×11':'8×8');
     return '<div class="hist"><div><b>🏆 '+esc(r.champ)+'</b> <span class="note">'+fmtDate(r.ts)+' · '+kind+' · '+esc(r.theme)+'</span></div>'+
       '<div class="note">'+r.teams.map(function(x){return x.place+'. '+esc(x.name)+(x.pts!==undefined?' ('+x.pts+' очк.)':'')}).join(' · ')+(r.final?' · '+(r.fmt==='series'?'':'финал: ')+esc(r.final):'')+'</div>'+
       '<button class="ghost sm" type="button" data-a="'+(lbAsk===r.id?'lbDelDo':'lbDelAsk')+'" data-v="'+esc(r.id)+'">'+(lbAsk===r.id?'Точно удалить?':'Удалить')+'</button></div>';
   }).join('')||'<p class="note">Турниров ещё не было.</p>';
-  var zero=st.filter(function(s){return s.T===0});
+  var zero=lbStats().filter(function(s){return s.T===0});
   if(zero.length)h+='<div class="row-label">Игроки без турниров</div><div class="chips">'+zero.map(function(s){var p=LB.players.filter(function(x){return keyOf(x.name)===keyOf(s.name)})[0];return p?'<button type="button" class="chip2" data-a="'+(lbAsk===p.id?'lbDelPDo':'lbDelPAsk')+'" data-v="'+esc(p.id)+'">'+esc(s.name)+(lbAsk===p.id?' — убрать?':' ✕')+'</button>':''}).join('')+'</div>';
   $('#stage').innerHTML=h;
 }
@@ -2110,7 +2630,7 @@ function startGame(silent){
 /* ===== ДЕЙСТВИЯ ===== */
 function act(a,d,el){
   switch(a){
-    case 'lbToggle':view=view==='lb'?'game':'lb';lbAsk=null;sheet=null;break;
+    case 'lbToggle':view=view==='lb'?'game':'lb';lbAsk=null;sheet=null;lbSeason='cur';break;
     case 'lbTab':lbTab=d.v;break;
     case 'strToggle':strOpen=!(strOpen===null?S.n<=4:strOpen);break;
     case 'fbSort':fbSort=d.v;break;
@@ -2136,11 +2656,19 @@ function act(a,d,el){
       if(ANIM){ANIM.done=true;ANIM=null}sheet=null;
       if(!S&&!startGame(true))break;
       autoFill(d.v);break;
-    case 'flip':S.flipped[d.ci]=true;justFlip=+d.ci;save();break;
+    case 'flip':S.flipped[d.ci]=true;justFlip=+d.ci;save();snd('flip');break;
     case 'priceAdj':case 'priceSet':var pi=$('#price');if(pi&&sheet){var cur=/^\d+$/.test(String(pi.value).trim())?Number(pi.value):0,mw=1;for(var wt=0;wt<S.n;wt++)mw=Math.max(mw,wallet(wt));var nv=Math.min(mw,a==='priceSet'?+d.v:Math.max(1,cur+(+d.v)));pi.value=String(nv);sheet.price=String(nv);var pe3=$('#perr');if(pe3)pe3.textContent=''}return;
     case 'pick':sheet={type:'player',ci:+d.ci,price:'1'};break;
     case 'hudOpen':sheet={type:'team',t:+d.t};break;
     case 'verOpen':sheet={type:'news'};break;
+    case 'profile':sheet={type:'profile',name:d.v};break;
+    case 'lbSeason':lbSeason=d.v==='cur'||d.v==='all'?d.v:+d.v;lbAsk=null;break;
+    case 'sndToggle':sndToggle();break;
+    case 'cerOpen':if(S&&S['sim'+S.simTab]){cerShown=-1;sheet={type:'cer',mode:S.simTab,i:0};snd('award')}break;
+    case 'cerNext':if(sheet&&sheet.type==='cer'){sheet.i++;var cs=cerSteps(S['sim'+sheet.mode]).st;sheet.i=Math.min(sheet.i,cs.length-1);var cst=cs[sheet.i];snd(cst.champ!==undefined?'win':cst.bad?'rev4':'award')}break;
+    case 'cerPrev':if(sheet&&sheet.type==='cer'&&sheet.i>0)sheet.i--;break;
+    case 'shareOpen':if(S){var shm=sheet&&sheet.type==='cer'?sheet.mode:S.simTab;if(S['sim'+shm]){shareOpen(shm);return}}break;
+    case 'shareDo':shareDo();return;
     case 'assign':if(sheet&&sheet.type==='player'&&!canTake(+d.t,sheet.ci)){
       var pe=$('#price'),raw=pe?String(pe.value).trim():'1',pv=/^\d+$/.test(raw)?Number(raw):NaN,er=$('#perr'),t=+d.t;
       if(wallet(t)===0)pv=0;
@@ -2149,14 +2677,14 @@ function act(a,d,el){
         if(!(pv>=1)){if(er)er.textContent='Цена не может быть меньше 1 койна';return}
         if(pv>wallet(t)){if(er)er.textContent='У игрока «'+S.names[t]+'» только '+wallet(t)+' койн.';return}
       }
-      S.log.push([sheet.ci,t,pv]);sheet=null;clickLock=Date.now()+400;save()}break;
+      S.log.push([sheet.ci,t,pv]);sheet=null;clickLock=Date.now()+400;save();snd('coin')}break;
     case 'undo':if(canUndo()){S.log.pop();save()}break;
     case 'nextRound':S.rounds++;justRound=S.rounds-1;save();break;
     case 'toCoach':S.stage='coach';save();break;
     case 'coachShow':S.coachShown=true;save();break;
-    case 'coachFlip':S.coachFlip[d.i]=true;justCoach=+d.i;save();break;
+    case 'coachFlip':S.coachFlip[d.i]=true;justCoach=+d.i;save();snd('flip');break;
     case 'coachPick':sheet={type:'coach',i:+d.i};break;
-    case 'coachAssign':if(sheet&&sheet.type==='coach'&&!S.coachLog.some(function(l){return l[1]===+d.t})){S.coachLog.push([S.coachPack[sheet.i],+d.t]);sheet=null;clickLock=Date.now()+400;save()}break;
+    case 'coachAssign':if(sheet&&sheet.type==='coach'&&!S.coachLog.some(function(l){return l[1]===+d.t})){S.coachLog.push([S.coachPack[sheet.i],+d.t]);sheet=null;clickLock=Date.now()+400;save();snd('coin',.7)}break;
     case 'undoCoach':S.coachLog.pop();save();break;
     case 'toCaptain':S.stage='captain';save();break;
     case 'cap':S.captain[+d.t]=S.captain[+d.t]===+d.ci?null:+d.ci;save();break;
