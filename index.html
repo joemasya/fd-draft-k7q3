@@ -45,13 +45,13 @@ h1{font-size:28px;line-height:1;font-weight:900;text-transform:uppercase}
 .step.on{background:var(--star);color:var(--navy);border-color:var(--star)}
 .step.done{color:var(--star);border-color:rgba(238,241,255,.5)}
 .ghost{background:transparent;border:1px solid rgba(238,241,255,.3);border-radius:10px;padding:8px 12px;font-weight:600;font-size:14px}
-.ghost:hover{background:rgba(238,241,255,.08)}
+@media (hover:hover){.ghost:hover{background:rgba(238,241,255,.08)}}
 </style><style>
 .wrap{max-width:1180px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
 @media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
 .panel{background:var(--navy2);border:1px solid rgba(238,241,255,.1);border-radius:16px;padding:16px}
 .big{background:var(--star);color:var(--navy);border:0;border-radius:12px;padding:12px 18px;font-weight:700;font-size:16px}
-.big:hover{background:#fff}
+@media (hover:hover){.big:hover{background:#fff}}
 .big[disabled]{opacity:.4;cursor:not-allowed}
 .amber{background:var(--amber);color:#2a1d00}
 .turn{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
@@ -253,7 +253,7 @@ h1{letter-spacing:.04em}
 .step.on{background:linear-gradient(135deg,#ffd166,#ff9f43);color:#2a1300;border-color:transparent}
 .row-label{color:#c8cff7;letter-spacing:.1em}
 .card{border-radius:16px;transition:transform .15s,box-shadow .15s}
-.card.up:not(.taken):hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(0,0,0,.4)}
+@media (hover:hover){.card.up:not(.taken):hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(0,0,0,.4)}}
 .card.down{background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.18) 0 12%,transparent 13%),repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 8px,transparent 8px 16px),linear-gradient(160deg,#2c2f8f,#0c0f3a 70%);border:1px solid rgba(255,255,255,.18)}
 .card.art-card{background:#07080f;border:1px solid rgba(255,255,255,.12)}
 .card.art-card .art{border-radius:15px 15px 0 0}
@@ -272,7 +272,7 @@ canvas.pitch{box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 10px 30px rgba(0,
 /* ===== v6: до 7 игроков, панель составов на телефоне, прокачка по койнам, плей-офф ===== */
 .brand .logo{width:46px;height:46px;border-radius:12px;display:block;box-shadow:0 0 18px rgba(255,190,70,.35);flex:0 0 auto}
 .step.jump{background:transparent;cursor:pointer;font-family:inherit}.step.jump.on{background:linear-gradient(135deg,#ffd166,#ff9f43)}
-.step.jump:hover{border-color:#ffd166}
+@media (hover:hover){.step.jump:hover{border-color:#ffd166}}
 .thm.off{opacity:.4;cursor:not-allowed}
 .chip2.on{background:var(--star);color:var(--navy);border-color:var(--star)}
 .sheet{max-height:92vh;overflow:auto}
@@ -324,7 +324,7 @@ canvas.pitch{box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 10px 30px rgba(0,
 .f11 h3{font-size:22px;font-weight:900;text-transform:uppercase;display:flex;justify-content:space-between;align-items:baseline;gap:8px;overflow-wrap:anywhere}
 .f11 h3 span{font-family:var(--body);font-size:12px;color:var(--muted);font-weight:600;text-transform:none;white-space:nowrap}
 .f11 .fm small{color:var(--amber);font-weight:700}.f11 .fm.on small{color:#5a3200}
-.needl{position:absolute;left:8px;right:8px;bottom:12px;font-family:var(--body);font-size:13px;font-weight:600;line-height:1.2;color:var(--ink,#eef1ff);text-align:center}
+.needl{display:block;max-width:100%;padding:0 10px;margin-top:8px;font-family:var(--body);font-size:13px;font-weight:600;line-height:1.25;letter-spacing:0;text-transform:none;color:var(--ink,#eef1ff);text-align:center;overflow-wrap:anywhere}
 .mp{display:block;width:100%;max-width:340px;margin:6px auto;height:auto}
 </style>
 <style>
@@ -449,7 +449,7 @@ body.fx-open{overflow:hidden}
 @keyframes stageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 /* закрытая карточка: рубашка с рамкой, отклик на нажатие */
 .card.down{cursor:pointer;box-shadow:inset 0 0 0 3px rgba(255,255,255,.06),inset 0 0 0 4px rgba(255,255,255,.1);transition:transform .14s var(--ease),box-shadow .2s,border-color .2s}
-.card.down:hover{transform:translateY(-3px);border-color:rgba(255,209,102,.7);box-shadow:inset 0 0 0 3px rgba(255,255,255,.06),inset 0 0 0 4px rgba(255,255,255,.1),0 10px 24px rgba(0,0,0,.4)}
+@media (hover:hover){.card.down:hover{transform:translateY(-3px);border-color:rgba(255,209,102,.7);box-shadow:inset 0 0 0 3px rgba(255,255,255,.06),inset 0 0 0 4px rgba(255,255,255,.1),0 10px 24px rgba(0,0,0,.4)}}
 .card.down:active{transform:scale(.95)}
 .grid2 .card.down{min-height:150px;font-size:40px}
 .grid2 .card.down.tap{animation:tapGlow 2.4s ease-in-out infinite}
@@ -529,7 +529,7 @@ canvas.confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:non
 }
 @media (prefers-reduced-motion:reduce){.grid2 .card.down.tap,.fx.s3 .fx-wrap{animation:none!important}}
 .ver{font:700 12px/1 var(--body);letter-spacing:0;text-transform:none;vertical-align:middle;margin-left:6px;padding:5px 9px;border-radius:99px;border:1px solid rgba(255,209,102,.5);background:rgba(255,209,102,.12);color:#ffd166;min-height:0}
-.ver:hover{background:rgba(255,209,102,.22)}
+@media (hover:hover){.ver:hover{background:rgba(255,209,102,.22)}}
 .news h2{margin-bottom:2px}
 .nmain{margin:14px 0 4px;padding-left:20px;display:grid;gap:8px;font-size:16px;line-height:1.35}
 .nmain li::marker{color:var(--amber)}
@@ -545,7 +545,7 @@ canvas.confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:non
 .champacts{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 12px}
 .champacts .big{flex:1 1 200px}
 .plink{background:none;border:0;padding:6px 0;font-weight:700;text-align:left;text-decoration:underline;text-decoration-color:rgba(238,241,255,.35);text-underline-offset:4px;min-height:36px;overflow-wrap:anywhere}
-.plink:hover{text-decoration-color:var(--amber);color:#fff}
+@media (hover:hover){.plink:hover{text-decoration-color:var(--amber);color:#fff}}
 .sheet.profile,.sheet.cer,.sheet.sharesheet{width:min(680px,100%)}
 .ptiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin-top:12px}
 .ptiles div{background:rgba(238,241,255,.06);border:1px solid rgba(238,241,255,.1);border-radius:12px;padding:10px 12px;min-width:0}
@@ -614,9 +614,9 @@ a.big{display:inline-flex;align-items:center;justify-content:center;text-decorat
 /* Карточка драфта: картинка + 3 строки текста. Закрытая занимает ровно столько же */
 .pack .card,.grid2:not(.coaches) .card{--tb:82px;height:auto;min-height:0;padding:0;justify-content:flex-start;gap:2px}
 .grid2:not(.coaches) .card{--tb:100px}
-.pack .card.down,.grid2:not(.coaches) .card.down{display:block;text-align:center}
-.pack .card.down::before,.grid2:not(.coaches) .card.down::before{content:"";display:block;width:100%;aspect-ratio:5/4;margin-bottom:var(--tb)}
-.card.down .cdw{position:absolute;inset:0;display:grid;place-items:center;align-content:center}
+.pack .card.down,.grid2:not(.coaches) .card.down{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;text-align:center}
+.pack .card.down::before,.grid2:not(.coaches) .card.down::before{content:"";display:block;flex:0 0 auto;width:100%;aspect-ratio:5/4;margin-bottom:var(--tb)}
+.card.down .cdw{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
 .pack .art-card>span,.grid2 .art-card>span{flex:0 0 auto}
 .pack .art-card .ps,.grid2 .art-card .ps{height:17px;line-height:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pack .art-card .nm,.grid2 .art-card .nm{height:35px;line-height:17px;font-size:clamp(12.5px,3.6vw,15px);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;word-break:normal;overflow-wrap:anywhere;hyphens:auto}
@@ -686,6 +686,12 @@ var COACHES=[["Алекс Фергюсон", "Давление до послед
    большое обновление — первая цифра (v2.0 → v3.0), обычное — вторая (v2.0 → v2.1).
    main — главные изменения, minor — мелкие (показываются мельче). */
 var CHANGELOG=[
+ {v:'3.2.1',d:'22.12.2026',
+  main:['Айфон: названия позиций на карточках +3 больше не налезают друг на друга',
+   'Айфон: закрытые карточки той же высоты, что и открытые, ряды не прыгают',
+   'Матч не ломается, если свернуть игру или повернуть телефон'],
+  minor:['Карточка не остаётся приподнятой после касания',
+   'Если анимация матча даст сбой, игра сразу покажет верный итог']},
  {v:'3.2',d:'22.12.2026',
   main:['Матч на поле стал похож на футбол: игроки разгоняются и тормозят, оборона прессингует и держит линию, вингеры у бровки, передачи на ход',
    'Настоящий пенальти: свисток, все выходят за штрафную, вратарь на линии, разбег и удар',
@@ -1541,7 +1547,7 @@ function fxMount(){
   document.body.classList.add('fx-open');
   if(fxReduced()||!FX.ctx){FX.seq=(FX.seq||0)+1;fxStage(3);return}
   var my=FX.seq=(FX.seq||0)+1; // у каждой карточки свой цикл отрисовки, прежний останавливается
-  var tick=function(ts){if(!FX||FX.dead||FX.seq!==my)return;fxLoop(ts);requestAnimationFrame(tick)};
+  var tick=function(ts){if(!FX||FX.dead||FX.seq!==my)return;try{fxLoop(ts)}catch(err){window.ANIM_ERR=(window.ANIM_ERR||[]).concat('fx '+err).slice(-5);fxEnd();return}requestAnimationFrame(tick)}; // сбой эффекта не должен закрыть экран: карточка уже открыта
   if(typeof snd==='function')FX.sb=snd(SND_BUILD[t]); // нарастание по редкости, обрывается в момент появления карточки
   requestAnimationFrame(function(){if(!FX||FX.seq!==my)return;fxStage(1);requestAnimationFrame(tick)});
 }
@@ -1564,8 +1570,8 @@ function fxLoop(ts){
   if(!FX||FX.dead||!FX.ctx)return;
   var p=PLAYERS[FX.cur.pid], t=p.t, cv=FX.cv, ctx=FX.ctx;
   if(!FX.t0){FX.t0=ts;FX.last=ts}
-  var dt=Math.min(.05,(ts-FX.last)/1000);FX.last=ts;
-  var el=ts-FX.t0, T=FXT[t];
+  var dt=Math.max(0,Math.min(.05,(ts-FX.last)/1000));FX.last=ts;
+  var el=Math.max(0,ts-FX.t0), T=FXT[t];
   var dpr=Math.min(2,window.devicePixelRatio||1), W=cv.clientWidth||window.innerWidth||360, H=cv.clientHeight||window.innerHeight||640;
   if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
   FX.W=W;FX.H=H;
@@ -1645,7 +1651,7 @@ function confetti(c){
   for(var i=0;i<150;i++)P.push({x:Math.random()*W,y:-20-Math.random()*H*.6,vx:(Math.random()-.5)*90,vy:140+Math.random()*220,w:5+Math.random()*6,h:8+Math.random()*8,r:Math.random()*6,vr:(Math.random()-.5)*10,c:cols[i%cols.length]});
   requestAnimationFrame(function tick(ts){
     if(!t0){t0=ts;last=ts}
-    var dt=Math.min(.05,(ts-last)/1000),el=(ts-t0)/1000;last=ts;
+    var dt=Math.max(0,Math.min(.05,(ts-last)/1000)),el=Math.max(0,(ts-t0)/1000);last=ts;
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);ctx.globalAlpha=el>2.6?Math.max(0,1-(el-2.6)/.7):1;
     P.forEach(function(q){q.x+=q.vx*dt+Math.sin(el*3+q.r)*20*dt;q.y+=q.vy*dt;q.r+=q.vr*dt;ctx.save();ctx.translate(q.x,q.y);ctx.rotate(q.r);ctx.fillStyle=q.c;ctx.fillRect(-q.w/2,-q.h/2,q.w,q.h*Math.abs(Math.cos(q.r*1.3)));ctx.restore()});
     if(!cv.parentNode)return;if(el<3.3)requestAnimationFrame(tick);else cv.parentNode.removeChild(cv);
@@ -1723,10 +1729,20 @@ function startAnim(idx){
   var ab=document.querySelector('.animbox');if(ab&&ab.scrollIntoView){try{ab.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}}
   requestAnimationFrame(function step(ts){
     if(!ANIM||ANIM!==A||A.done)return;
-    var dt=Math.min(.05,(ts-(A.last||ts))/1000);A.last=ts;
-    for(var i=0;i<A.spd;i++){animTick(dt);if(ANIM!==A||A.done)return}
-    animDraw();requestAnimationFrame(step);
+    // Safari после сворачивания или поворота может выдать кадр «из прошлого»: время назад не идёт
+    var dt=Math.max(0,Math.min(.05,(ts-(A.last||ts))/1000))||0;A.last=ts;
+    try{
+      if(dt>0)for(var i=0;i<A.spd;i++){animTick(dt);if(ANIM!==A||A.done)return}
+      if(!animSane(A))throw new Error('anim state');
+      animDraw();
+    }catch(err){A.err=String(err);window.ANIM_ERR=(window.ANIM_ERR||[]).concat(A.err).slice(-5);if(ANIM===A&&!A.done)finishAnim();return} // счёт посчитан заранее: показываем верный итог, а не зависший матч
+    requestAnimationFrame(step);
   });
+}
+function animSane(A){ // координаты целы и матч не идёт вечно
+  if(!isFinite(A.ball.x+A.ball.y+A.el)||A.t>240)return false;
+  for(var i=0;i<A.pins.length;i++)if(!isFinite(A.pins[i].x+A.pins[i].y))return false;
+  return true;
 }
 function animMinute(){var A=ANIM,v=Math.min(A.maxM,A.el/A.dur*A.maxM+1e-6),q=A.q[A.qi];if(A.phase==='goal'&&A.lastQ)q=A.lastQ;return q&&(q.e.et||v<=91)?Math.min(v,q.e.m):v}
 function evTime(e){var A=ANIM,mm=(A.m.et&&!e.et)?Math.min(e.m,90.9):e.m;return Math.max(.3,mm/A.maxM*A.dur)}
@@ -2903,7 +2919,7 @@ function renderSim(){
         '<p style="display:flex;flex-wrap:wrap;gap:8px">'+'<button class="ghost" type="button" data-a="extraAll"'+(left>1?'':' disabled')+'>Открыть все подряд</button> <button class="ghost" type="button" data-a="extraBack"'+(none?'':' disabled')+'>← Сменить схемы</button>'+'</p></div><div class="grid2" style="margin-top:12px">';
       S.names.forEach(function(nm,t){S.extra[t].forEach(function(id,k){
         var ns=needSlot(t,k), nl=ns?slotLabel(ns):'';
-        if(id===null)h+='<button type="button" class="card down tap" style="border-color:'+col(t)+'" data-a="extraOpen" data-t="'+t+'" data-k="'+k+'"><small>'+esc(nm)+'</small><span class="cdw">'+(nl||'+'+(k+1))+'</span>'+(nl?'<span class="needl">'+SLOT_RU[nl]+'</span>':'')+'</button>';
+        if(id===null)h+='<button type="button" class="card down tap" style="border-color:'+col(t)+'" data-a="extraOpen" data-t="'+t+'" data-k="'+k+'"><small>'+esc(nm)+'</small><span class="cdw">'+(nl||'+'+(k+1))+(nl?'<span class="needl">'+SLOT_RU[nl]+'</span>':'')+'</span></button>';
         else h+=openCard(PLAYERS[id],t,esc(exSub(t,k)));
       })});
       h+='</div>';
