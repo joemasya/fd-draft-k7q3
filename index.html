@@ -320,6 +320,7 @@ canvas.pitch{box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 10px 30px rgba(0,
 .f11 h3{font-size:22px;font-weight:900;text-transform:uppercase;display:flex;justify-content:space-between;align-items:baseline;gap:8px;overflow-wrap:anywhere}
 .f11 h3 span{font-family:var(--body);font-size:12px;color:var(--muted);font-weight:600;text-transform:none;white-space:nowrap}
 .f11 .fm small{color:var(--amber);font-weight:700}.f11 .fm.on small{color:#5a3200}
+.needl{position:absolute;left:8px;right:8px;bottom:12px;font-family:var(--body);font-size:13px;font-weight:600;line-height:1.2;color:var(--ink,#eef1ff);text-align:center}
 .mp{display:block;width:100%;max-width:340px;margin:6px auto;height:auto}
 </style>
 <style>
@@ -633,6 +634,11 @@ var COACHES=[["Алекс Фергюсон", "Давление до послед
    большое обновление — первая цифра (v2.0 → v3.0), обычное — вторая (v2.0 → v2.1).
    main — главные изменения, minor — мелкие (показываются мельче). */
 var CHANGELOG=[
+ {v:'3.1',d:'22.12.2026',
+  main:['11×11: сначала каждый выбирает схему, потом открываются +3',
+   'Игроки +3 приходят на пустые места выбранной схемы. Трёх лишних нападающих больше не будет'],
+  minor:['На закрытой карточке +3 написано, какая позиция придёт',
+   'На мини-поле видно, какие места ещё пустые']},
  {v:'3.0',d:'19.12.2026',
   main:['Церемония наград после турнира: лучший игрок, бомбардир, вратарь, символическая сборная и провал турнира',
    'Картинка итогов для чата: чемпион, его состав на поле, счёт финала и бомбардир',
@@ -867,8 +873,42 @@ function drawFor(pos,themeOnly){
 }
 function teamIds(t){var a=teamCards(t).map(cardPid);if(S.bonus&&S.bonus[t]!==null)a.push(S.bonus[t]);return a}
 function lineFor(ci){var c=S.deck[ci];if(c.k==='p'){var p=PLAYERS[c.id];return{pos:p.pos,name:p.n}}var b=S.boxes[c.i];return b.open?{pos:b.pos,name:PLAYERS[b.pid].n+' (бокс)'}:{pos:b.pos,name:'🎁 Мистери бокс'}}
-function fieldReserve(){return ['D','M','F'].reduce(function(a,p){return a.concat(S.reserve[p].map(function(id){return [p,id]}))},[])}
-function drawReserve(){var all=fieldReserve();if(all.length){var pk=all[rnd(all.length)];var arr=S.reserve[pk[0]];arr.splice(arr.indexOf(pk[1]),1);return pk[1]}var ps=shuffle(['D','M','F']);for(var i=0;i<3;i++){var id=drawFor(ps[i],true);if(id!==null&&id!==undefined)return id}return drawFor(ps[0])}
+/* +3 для 11×11. Сначала выбирается схема: восьмёрка встаёт в неё, три места остаются пустыми (need11 — номера этих
+   мест в схеме). Каждая карточка +3 закрывает своё место: амплуа и фланг известны заранее, сам футболист случаен. */
+function openSlots(t){var lu=lineup11(t),busy={};for(var id in lu.slot)busy[lu.slot[id]]=1;return lu.f.s.map(function(x,j){return j}).filter(function(j){return !busy[j]})}
+function fixNeeds(){ // запомнить схемы и пустые места в момент, когда открывают +3
+  S.form11=S.names.map(function(nm,t){return form11Of(t)});
+  S.need11F=S.form11.slice();
+  S.need11=S.names.map(function(nm,t){var o=openSlots(t);return S.extra[t].map(function(x){return x===null&&o.length?o.shift():null})});
+}
+function needSlot(t,k){
+  if(!S.need11)fixNeeds();
+  var j=S.need11[t][k];if(j===null||j===undefined)return null;
+  return (F11_BY[S.need11F[t]]||F11[0]).s[j]||null;
+}
+function drawExtra(t,k){
+  var sl=needSlot(t,k), role=sl?sl[0]:'CM', fl=sl&&sl[3]||'', u=inGame(), deck={}, th={}, lv=[[],[],[]];
+  S.deck.forEach(function(c,ci){deck[cardPid(ci)]=1});THEME_BY[S.theme].ids.forEach(function(id){th[id]=1});
+  // кто свободен: не попавшие в драфт из темы, затем не купленные на драфте, затем вся база
+  PLAYERS.forEach(function(p){if(p.r!=='GK'&&!u[p.id])lv[th[p.id]?(deck[p.id]?1:0):2].push(p.id)});
+  // strict: только свой фланг или футболист без закреплённого фланга
+  function pick(list,r,strict){
+    var c=list.filter(function(id){return PLAYERS[id].r===r});
+    if(fl){var f=c.filter(function(id){return !SIDE[id]||SIDE[id]===fl}), own=f.filter(function(id){return SIDE[id]===fl});c=own.length?own:f.length||strict?f:c}
+    return c.length?c[rnd(c.length)]:null;
+  }
+  // на место вингера центрфорвард не приходит: иначе в составе снова три нападающих
+  var near=ROLES11.filter(function(r){return r!==role&&PENT[r][role]<=3&&!(role==='W'&&r==='FWD')}).sort(function(a,b){return PENT[a][role]-PENT[b][role]});
+  var th01=lv[0].concat(lv[1]), id=pick(lv[0],role,true);
+  if(id===null)id=pick(lv[1],role,true);
+  if(id===null)id=pick(th01,role);
+  for(var i=0;id===null&&i<near.length;i++)id=pick(th01,near[i]); // в теме нет такого амплуа: соседнее из темы лучше, чем чужой
+  if(id===null)id=pick(lv[2],role);
+  if(id===null)id=drawFor('M');
+  var rs=S.reserve[PLAYERS[id].pos], ix=rs.indexOf(id);if(ix>=0)rs.splice(ix,1);
+  return id;
+}
+var ROLES11=['CB','FB','DM','CM','W','FWD'], SLOT_RU={'ЦЗ':'центральный защитник','ЛЗ':'левый защитник','ПЗ':'правый защитник','ЛЛ':'левый латераль','ПЛ':'правый латераль','ОП':'опорник','ЦП':'центральный полузащитник','АП':'атакующий полузащитник','ЛП':'левый полузащитник','ПП':'правый полузащитник','ЛВ':'левый вингер','ПВ':'правый вингер','НАП':'нападающий'};
 function allDone(a){return a.every(function(x){return x!==null})}
 /* Прокачка: каждый сэкономленный койн = +1 к рейтингу, койны можно делить между своими футболистами. Потолок рейтинга 99. */
 function boostSpent(t){var b=S.boost[t]||{},s=0;for(var k in b)s+=b[k];return s}
@@ -887,8 +927,8 @@ function exportText(){
     if(cap!==null)lines.push('Капитан: '+lineFor(cap).name);
     ['V','D','M','F'].forEach(function(p){if(by[p].length)lines.push(PS[p]+': '+by[p].join(', '))});
     if(S.bonus[t]!==null){var bp=PLAYERS[S.bonus[t]];lines.push('+1: '+bp.n+' ('+PS[bp.pos]+')'+(boostOf(bp.id)?' ⬆+'+boostOf(bp.id):''))}
-    var ex=S.extra[t].filter(function(x){return x!==null});
-    if(ex.length)lines.push('+3: '+ex.map(function(id){return PLAYERS[id].n+' ('+PS[PLAYERS[id].pos]+')'}).join(', '));
+    var ex=[];S.extra[t].forEach(function(id,k){if(id!==null)ex.push(PLAYERS[id].n+' ('+exPos(t,k)+')')});
+    if(ex.length)lines.push('+3: '+ex.join(', '));
     out.push(lines.join('\n'));
   });
   var bx=S.boxes.map(function(b,i){var who=-1;S.deck.forEach(function(c,ci){if(c.k==='b'&&c.i===i)who=takenBy(ci)});return 'Бокс '+(i+1)+' ('+PS[b.pos]+'): '+(b.open?PLAYERS[b.pid].n+', '+TIERS[PLAYERS[b.pid].t]:'закрыт')+' — '+(who>=0?S.names[who]:'никто не взял')});
@@ -2325,19 +2365,23 @@ function pitchSVG(t){
     var s=lu.f.s[lu.slot[id]];if(!s)return;
     h+=dot(8+s[2]*84,110-s[1]*150,id,slotLabel(s),lu.pen[id],stag[lu.slot[id]]);
   });
+  if(squadIds(t,true).length<11)openSlots(t).forEach(function(j){var s=lu.f.s[j],x=8+s[2]*84,y=110-s[1]*150;
+    h+='<circle cx="'+x+'" cy="'+y+'" r="3.8" fill="rgba(10,15,46,.55)" stroke="#ffd166" stroke-width=".8" stroke-dasharray="1.6 1.1"/><text x="'+x+'" y="'+(y+1.1)+'" text-anchor="middle" font-size="2.6" font-weight="800" fill="#ffd166">'+slotLabel(s)+'</text>'});
   return h+'</svg>';
 }
-function f11HTML(){
-  var h='<div class="row-label">Схемы 11×11</div><p class="note">Каждый выбирает расстановку под свой состав. Футболисты сами встают на привычные позиции и фланги. Кто оказался не на своём месте, играет слабее: он подсвечен, рядом минус к рейтингу. ★ отмечена схема, которая подходит составу лучше всего.</p><div class="f11grid">';
+function f11HTML(part){
+  var h='<div class="row-label">Схемы 11×11</div><p class="note">'+(part?'':'Составы собраны, схему ещё можно сменить. ')+'Футболисты сами встают на привычные позиции и фланги. Кто оказался не на своём месте, играет слабее: он подсвечен, рядом минус к рейтингу. ★ отмечена схема, которая подходит составу лучше всего.</p><div class="f11grid">';
   S.names.forEach(function(nm,t){
     var cur=form11Of(t), best=bestForm11(t), lu=lineup11(t), ids=squadIds(t,true);
     h+='<div class="f11" style="--c:'+col(t)+'"><h3>'+esc(nm)+'<span>'+esc(cur)+' · '+esc(F11_BY[cur].nm)+'</span></h3>'+
       '<div class="forms">'+F11.map(function(f){var l=lineupFor(ids,f.k);return '<button type="button" class="fm'+(cur===f.k?' on':'')+'" data-a="setF11" data-t="'+t+'" data-v="'+f.k+'" title="'+esc(f.nm)+'">'+(f.k===best?'★ ':'')+f.k+(l.tot?' <small>−'+l.tot+'</small>':'')+'</button>'}).join('')+'</div>'+
-      pitchSVG(t)+'<div class="note">'+(lu.tot?'Не на своих позициях: суммарный минус '+lu.tot:'Все на своих позициях')+'</div></div>';
+      pitchSVG(t)+'<div class="note">'+(part?'<b>Не хватает: '+openSlots(t).map(function(j){return slotLabel(lu.f.s[j])}).join(', ')+'</b><br>':'')+(lu.tot?'Не на своих позициях: суммарный минус '+lu.tot:'Все на своих позициях')+'</div></div>';
   });
   return h+'</div>';
 }
 function teamTag(t){return '<span class="tt" style="--c:'+col(t)+'">'+esc(S.names[t])+'</span>'}
+function exPos(t,k){var ns=S.need11||S.extraOn?needSlot(t,k):null;return ns?slotLabel(ns):PS[PLAYERS[S.extra[t][k]].pos]}
+function exSub(t,k){var ns=needSlot(t,k);return S.names[t]+(ns?' · '+slotLabel(ns):'')}
 function big11Ready(){return S.extraOn&&S.extra.every(function(a){return a.every(function(x){return x!==null})})}
 var CLUB_RU={MU:'МЮ',MC:'Сити',CHE:'Челси',LIV:'Ливерпуль',ARS:'Арсенал',TOT:'Тоттенхэм',EVE:'Эвертон',NEW:'Ньюкасл',AVL:'Астон Вилла',WHU:'Вест Хэм',LEI:'Лестер',BAR:'Барселона',RM:'Реал',ATM:'Атлетико',VAL:'Валенсия',SEV:'Севилья',VIL:'Вильярреал',MIL:'Милан',INT:'Интер',JUV:'Ювентус',ROM:'Рома',NAP:'Наполи',LAZ:'Лацио',FIO:'Фиорентина',BAY:'Бавария',BVB:'Дортмунд',B04:'Байер',S04:'Шальке',RBL:'РБ Лейпциг',WOB:'Вольфсбург',PSG:'ПСЖ',OM:'Марсель',OL:'Лион',ASM:'Монако',LOSC:'Лилль',POR:'Порту',BEN:'Бенфика',SCP:'Спортинг',AJX:'Аякс',PSV:'ПСВ',FEY:'Фейеноорд',GAL:'Галатасарай',FEN:'Фенербахче',CEL:'Селтик',ZEN:'Зенит',SPA:'Спартак',CSKA:'ЦСКА',SHA:'Шахтёр',DYN:'Динамо Киев',KAI:'Кайрат',AST:'Астана',NAS:'Аль-Наср',MIA:'Интер Майами',LAG:'Гэлакси'};
 function strengthHTML(sim){
@@ -2424,13 +2468,16 @@ function renderSim(){
     '<div class="seg" style="margin-top:10px"><button type="button" class="'+(tab===8?'on':'')+'" data-a="simTab" data-v="8">'+L8+'</button><button type="button" class="'+(tab===11?'on':'')+'" data-a="simTab" data-v="11">'+L11+'</button></div>';
   if(tab===11&&!big11Ready()){
     var left=0;S.extra.forEach(function(a){a.forEach(function(x){if(x===null)left++})});
-    h+='<p class="note" style="margin-top:12px">Для 11×11 каждый получает ещё трёх случайных полевых игроков из тех, кого не было в драфте. Кому повезло, тому повезло.</p>';
-    if(!S.extraOn)h+='<p><button class="big" type="button" data-a="extraOn">Добавить +3 каждому</button></p></div>';
-    else{
-      h+=(left>1?'<p><button class="ghost" type="button" data-a="extraAll">Открыть все подряд</button></p>':'')+'</div><div class="grid2" style="margin-top:12px">';
+    if(!S.extraOn){
+      h+='<p class="note" style="margin-top:12px"><b>Шаг 1 из 2.</b> Каждый выбирает схему 11×11 под свою восьмёрку. Три места останутся пустыми, их закроют случайные футболисты именно этих позиций.</p>'+f11HTML(true)+'<p><button class="big amber" type="button" data-a="extraOn">Схемы выбраны, открыть +3</button></p></div>';
+    }else{
+      var none=S.extra.every(function(a){return a.every(function(x){return x===null})});
+      h+='<p class="note" style="margin-top:12px"><b>Шаг 2 из 2.</b> На карточке написано, на какую позицию придёт футболист. Кто именно выпадет, дело везения.</p>'+
+        '<p style="display:flex;flex-wrap:wrap;gap:8px">'+(left>1?'<button class="ghost" type="button" data-a="extraAll">Открыть все подряд</button> ':'')+(none?'<button class="ghost" type="button" data-a="extraBack">← Сменить схемы</button>':'')+'</p></div><div class="grid2" style="margin-top:12px">';
       S.names.forEach(function(nm,t){S.extra[t].forEach(function(id,k){
-        if(id===null)h+='<button type="button" class="card down tap" style="border-color:'+col(t)+'" data-a="extraOpen" data-t="'+t+'" data-k="'+k+'"><small>'+esc(nm)+'</small>+'+(k+1)+'</button>';
-        else h+=openCard(PLAYERS[id],t,esc(nm));
+        var ns=needSlot(t,k), nl=ns?slotLabel(ns):'';
+        if(id===null)h+='<button type="button" class="card down tap" style="border-color:'+col(t)+'" data-a="extraOpen" data-t="'+t+'" data-k="'+k+'"><small>'+esc(nm)+'</small>'+(nl||'+'+(k+1))+(nl?'<span class="needl">'+SLOT_RU[nl]+'</span>':'')+'</button>';
+        else h+=openCard(PLAYERS[id],t,esc(exSub(t,k)));
       })});
       h+='</div>';
     }
@@ -2478,7 +2525,7 @@ function teamHTML(t){
     if(bon!==null)li.push('<li><b>'+PS[p]+'</b><span>'+esc(PLAYERS[bon].n)+' <span class="note">+1</span>'+(boostOf(bon)?' <span class="cap">⬆+'+boostOf(bon)+'</span>':'')+'</span></li>');
     for(var i=mine.length+(bon!==null?1:0);i<sl[p];i++)li.push('<li class="empty"><b>'+PS[p]+'</b>'+(cards.length>=DRAFT?'место для +1':'пусто')+'</li>');
   });
-  S.extra[t].forEach(function(id){if(id!==null)li.push('<li><b>+3</b>'+esc(PLAYERS[id].n)+' <span class="note">'+PS[PLAYERS[id].pos]+'</span></li>')});
+  S.extra[t].forEach(function(id,k){if(id!==null)li.push('<li><b>+3</b>'+esc(PLAYERS[id].n)+' <span class="note">'+exPos(t,k)+'</span></li>')});
   var tot=cards.length+(S.bonus[t]!==null?1:0);
   return '<div class="team" style="--c:'+col(t)+'"><h3>'+esc(nm)+'<span>'+esc(S.forms[t])+' · '+tot+'/'+SQUAD+'</span></h3>'+
     '<div class="wal"><span>💰 '+wallet(t)+' из '+S.coins+'</span>'+(wallet(t)===0&&cards.length<DRAFT?'<span>берёт бесплатно</span>':'')+'</div><ul>'+li.join('')+'</ul></div>';
@@ -2700,9 +2747,10 @@ function act(a,d,el){
     case 'boostClear':if(!simStarted()){S.boost[+d.t]={};save()}break;
     case 'toSim':S.stage='sim';save();break;
     case 'setF11':if(!S.sim11&&F11_BY[d.v]){if(!S.form11)S.form11=S.names.map(function(){return null});S.form11[+d.t]=d.v;save()}break;
-    case 'extraOn':S.extraOn=true;save();break;
-    case 'extraOpen':var et=+d.t,ek=+d.k;if(S.extra[et][ek]===null){S.extra[et][ek]=drawReserve();save();openFx([{pid:S.extra[et][ek],ic:'+3',sub:S.names[et],c:col(et)}])}break;
-    case 'extraAll':var xl=[];S.names.forEach(function(nm,t){S.extra[t].forEach(function(x,k){if(x===null){S.extra[t][k]=drawReserve();xl.push({pid:S.extra[t][k],ic:'+3',sub:nm,c:col(t)})}})});save();openFx(xl);break;
+    case 'extraOn':fixNeeds();S.extraOn=true;forceTop=true;clickLock=Date.now()+500;save();break;
+    case 'extraBack':if(S.extra.every(function(a){return a.every(function(x){return x===null})})){S.extraOn=false;S.need11=null;clickLock=Date.now()+500;save()}break;
+    case 'extraOpen':var et=+d.t,ek=+d.k;if(S.extra[et][ek]===null){S.extra[et][ek]=drawExtra(et,ek);save();openFx([{pid:S.extra[et][ek],ic:'+3',sub:exSub(et,ek),c:col(et)}])}break;
+    case 'extraAll':var xl=[];S.names.forEach(function(nm,t){S.extra[t].forEach(function(x,k){if(x===null){S.extra[t][k]=drawExtra(t,k);xl.push({pid:S.extra[t][k],ic:'+3',sub:exSub(t,k),c:col(t)})}})});save();openFx(xl);break;
     case 'fxTap':fxTap();return;
     case 'fxClose':fxNext();return;
     case 'fxSkipAll':fxEnd();return;
