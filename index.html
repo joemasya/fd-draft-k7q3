@@ -225,8 +225,6 @@ textarea.out{width:100%;min-height:260px;background:var(--navy);color:var(--star
 .asb .tt:last-child{justify-self:end}
 .asb div{text-align:center}.asb b{display:block;font-family:var(--display);font-size:40px;font-weight:900;line-height:1}.asb small{color:var(--muted);font-weight:700}
 canvas.pitch{display:block;width:100%;border-radius:12px}
-#animHost{aspect-ratio:1.5;}
-#animHost:has(canvas){aspect-ratio:auto}
 .abtns{display:flex;flex-wrap:wrap;gap:8px}.abtns .ghost{flex:1 1 130px}
 .decn{flex:1 1 100%;margin:0;font-weight:700;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
 .amsg{height:52px;display:grid;place-items:center;line-height:1.15;margin-top:6px;text-align:center;font-weight:800;font-size:18px;color:var(--amber);opacity:0;transition:opacity .2s}.amsg.on{opacity:1}
@@ -608,6 +606,65 @@ a.big{display:inline-flex;align-items:center;justify-content:center;text-decorat
 @media (max-width:560px){.topbtns{gap:6px}.sndb{padding:8px 8px;min-width:40px}}
 @media (prefers-reduced-motion:reduce){.cerbody.in .ceric,.cerbody.in h2,.cerbody.in .cercard,.cerbody.in .totp,.cerbody.in .cerch,.cerbody.in .cerline{animation:none}}
 
+/* ===== v3.3: матч на весь экран ===== */
+body.live-open{overflow:hidden}
+.animbox.live{position:fixed;inset:0;z-index:35;margin:0;border:0;border-radius:0;box-shadow:none;display:flex;flex-direction:column;gap:8px;overflow:hidden;background:radial-gradient(700px 320px at 50% -8%,#26348c,transparent 70%),#070a1f;
+  padding:calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left))}
+.live .asb{flex:0 0 auto;margin:0;width:100%;max-width:760px;align-self:center}
+.live .asb .tt{font-size:16px;line-height:1.15}
+.lmain{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:6px}
+.live #animHost{flex:1 1 0;min-height:0;position:relative;border-radius:14px;overflow:hidden;background:#1c5f30;-webkit-tap-highlight-color:transparent}
+.live canvas.pitch{position:absolute;inset:0;width:100%;height:100%;border-radius:14px}
+.lside{flex:0 0 auto;display:flex;flex-direction:column;gap:4px;min-height:0}
+.live .amsg{height:36px;margin:0;font-size:15px}
+.live .amsg.huge{font-size:clamp(16px,4.6vw,20px)}
+.lfeed{height:74px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:grid;gap:4px;align-content:start}
+.lfeed.all{height:auto;overflow:visible;gap:6px}
+#liveFeed:empty::before{content:'Здесь появятся голы и карточки';color:var(--muted);font-size:13px;text-align:center;padding-top:8px;opacity:.7}
+.fi{display:grid;grid-template-columns:36px 22px minmax(0,1fr);gap:4px;align-items:baseline;font-size:14px;line-height:1.25;padding:4px 8px;border-left:3px solid var(--c);border-radius:4px 10px 10px 4px;background:rgba(238,241,255,.05)}
+.fi b{color:var(--muted);font-variant-numeric:tabular-nums}.fi i{font-style:normal}.fi>div{min-width:0;overflow-wrap:anywhere}
+.fi.big1>div{font-weight:700}.fi u{text-decoration:none;color:var(--amber);font-weight:800;margin-left:4px;white-space:nowrap}
+.fi small{display:block;font-size:13px;font-weight:500;color:#c8cff7}
+.live .abtns{flex:0 0 auto;flex-wrap:nowrap;width:100%;max-width:760px;align-self:center}
+.live .abtns .ghost{flex:1 1 0;min-width:0;min-height:44px;padding:6px 8px;font-size:13px;line-height:1.15}
+.live .abtns .spd{flex:0 0 52px;font-size:16px;font-weight:800}
+.lscroll{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;width:100%;max-width:760px;align-self:center}
+.lres{font-family:var(--display);font-weight:900;font-size:34px;line-height:1.05;text-align:center;text-transform:uppercase;padding:14px 12px;margin:4px 0 12px;border-radius:16px;overflow-wrap:anywhere;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 30%,transparent),transparent);border-top:4px solid var(--c)}
+.lres span{display:inline-block;max-width:100%}.lres.long{font-size:clamp(20px,6.4vw,34px)}
+.lres small{display:block;font-family:var(--body);font-size:14px;font-weight:600;text-transform:none;color:#c8cff7;margin-top:4px}
+.live .simctl{align-items:stretch;flex:0 0 auto;margin:0;width:100%;max-width:760px;align-self:center;gap:8px}
+.live .simctl .ghost{flex:1 1 0;min-width:0;min-height:44px;font-size:14px;padding:6px 10px}
+/* карточка автора гола */
+.gpop{position:absolute;left:8px;right:8px;display:flex;align-items:center;justify-content:center;gap:12px;pointer-events:none;z-index:2;animation:gpIn .32s var(--ease) both}
+.gpop.lo{bottom:5%}.gpop.hi{top:5%}
+.gpop.hz{top:0;bottom:0}.gpop.hz.lo{justify-content:flex-start;left:4%}.gpop.hz.hi{justify-content:flex-end;right:4%}
+.gpc{flex:0 0 auto;width:min(136px,34vw,26vh)}.gpc .card{text-align:left;box-shadow:0 14px 36px rgba(0,0,0,.55)}
+.gpt{min-width:0;max-width:220px;text-align:left;background:rgba(5,8,28,.86);border-left:5px solid var(--c);border-radius:6px 14px 14px 6px;padding:10px 12px}
+.gpt b{display:block;font-family:var(--display);font-size:44px;font-weight:900;line-height:.95;color:#ffd166}.gpop.og .gpt b{font-size:clamp(20px,7vw,32px);color:#ff8a8a}
+.gpt span{display:block;font-size:14px;font-weight:700;overflow-wrap:anywhere}.gpt em{display:block;font-style:normal;font-size:14px;line-height:1.25;color:#dfe5ff;margin-top:5px}
+@keyframes gpIn{from{transform:translateY(24px) scale(.7) rotate(-5deg);opacity:0}to{transform:none;opacity:1}}
+@media (max-height:640px){.lfeed{height:40px}.lfeed.all{height:auto}.live .amsg{height:30px}.live .asb b{font-size:32px}}
+@media (min-width:900px) and (min-height:481px){.lmain{flex-direction:row;gap:12px}.lside{width:320px}.lside .lfeed{height:auto;flex:1 1 0;min-height:0}.live .amsg{height:56px}}
+@media (max-height:480px){.live{gap:5px!important}.lmain{flex-direction:row;gap:8px}.lside{width:min(230px,30vw)}.lside .lfeed{height:auto;flex:1 1 0;min-height:0}.live .amsg{height:44px;font-size:13px}.live .asb b{font-size:26px}.gpc{width:min(26vh,96px)}.gpc .ps,.gpc .by{display:none}.gpc .nm{font-size:12px;line-height:1.15}.gpt b{font-size:30px}.gpt em{font-size:12px}.live .abtns .ghost{min-height:40px}.lres{font-size:24px;padding:8px}}
+/* правила и короткие вводные */
+.brief{display:flex;align-items:center;gap:12px;margin-top:10px}.brief .note{flex:1 1 0;margin:0}
+.helpb{flex:0 0 44px;width:44px;height:44px;padding:0;border-radius:50%;font-size:20px;font-weight:800}
+.sheet.rules h3{font-family:var(--body);font-weight:700;letter-spacing:0;text-transform:none;margin:14px 0 2px;font-size:16px;color:var(--amber)}.sheet.rules p{margin:0 0 4px;font-size:15px;line-height:1.4}.sheet.rules .big{margin-top:14px}
+/* чемпион в церемонии */
+.cup{display:block;width:96px;height:90px;margin:0 auto;filter:drop-shadow(0 8px 22px rgba(255,190,60,.45))}
+.sheet.cer h2.chname{text-transform:uppercase;font-size:clamp(28px,10vw,46px);line-height:1;margin:6px 0 4px;overflow-wrap:anywhere}
+.chline{font-weight:600;font-size:14px;color:#c8cff7;margin-bottom:10px}
+.chpitch{position:relative;width:min(400px,100%);height:min(400px,44vh);min-height:300px;margin:0 auto;border-radius:16px;border:2px solid var(--c);overflow:hidden;background:repeating-linear-gradient(180deg,rgba(255,255,255,.05) 0 12.5%,transparent 12.5% 25%),linear-gradient(180deg,#1f7a3b,#155227)}
+.chp{position:absolute;width:76px;margin-left:-38px;transform:translateY(-50%);text-align:center}
+.chp span{display:block;width:44px;height:44px;margin:0 auto;border-radius:50%;overflow:hidden;border:3px solid var(--c);background:#0f1640}
+.chp img{display:block;width:112%;margin-left:-6%}
+.chp b{display:block;font-size:11px;line-height:1.1;margin-top:1px;text-shadow:0 1px 3px #03210c,0 0 3px #03210c;overflow-wrap:anywhere}
+.chp i{position:absolute;right:2px;top:-4px;font-style:normal;font-size:11px;font-weight:800;background:#ffc857;color:#0a0f2e;border-radius:9px;padding:1px 5px}
+.n11 .chp{width:62px;margin-left:-31px}.n11 .chp span{width:36px;height:36px}.n11 .chp b{font-size:10px}
+.chcoach{margin:8px 0 0;font-size:14px;color:#c8cff7}
+.cerbody.in .cup{animation:cerPop .6s var(--ease) both}.cerbody.in .chpitch{animation:cerCard .6s var(--ease) .16s both}
+@media (prefers-reduced-motion:reduce){.cerbody.in .cup,.cerbody.in .chpitch,.gpop{animation:none}}
+
 /* ===== v3.2: без прыжков ===== */
 .card .art,.fx-card .art{background-color:#0c1030}
 .pack .card,.grid2 .card{border-width:2px;border-style:solid}
@@ -668,6 +725,7 @@ a.big{display:inline-flex;align-items:center;justify-content:center;text-decorat
   <aside id="rosters" aria-label="Составы"></aside>
 </main>
 <div id="hud"></div>
+<div id="liveHost"></div>
 <div id="sheetHost"></div>
 <div id="fxHost"></div>
 <script>var FACES=[[240, 207, "faces/f00.webp"], [240, 205, "faces/f01.webp"], [240, 199, "faces/f02.webp"], [240, 205, "faces/f03.webp"], [240, 209, "faces/f04.webp"], [240, 206, "faces/f05.webp"], [240, 204, "faces/f06.webp"], [240, 206, "faces/f07.webp"], [240, 236, "faces/f08.webp"], [240, 236, "faces/f09.webp"], [240, 236, "faces/f10.webp"], [240, 238, "faces/f11.webp"], [240, 205, "faces/f12.webp"], [240, 233, "faces/f13.webp"], [240, 208, "faces/f14.webp"], [240, 233, "faces/f15.webp"], [240, 228, "faces/f16.webp"], [240, 230, "faces/f17.webp"], [240, 229, "faces/f18.webp"], [240, 231, "faces/f19.webp"], [240, 227, "faces/f20.webp"], [240, 204, "faces/f21.webp"], [240, 218, "faces/f22.webp"], [240, 226, "faces/f23.webp"], [240, 229, "faces/f24.webp"], [240, 202, "faces/f25.webp"], [240, 222, "faces/f26.webp"], [240, 230, "faces/f27.webp"], [240, 229, "faces/f28.webp"], [240, 226, "faces/f29.webp"], [240, 218, "faces/f30.webp"], [240, 230, "faces/f31.webp"], [240, 198, "faces/f32.webp"], [240, 199, "faces/f33.webp"], [240, 206, "faces/f34.webp"], [240, 196, "faces/f35.webp"], [240, 207, "faces/f36.webp"], [240, 200, "faces/f37.webp"], [240, 204, "faces/f38.webp"], [240, 200, "faces/f39.webp"], [240, 201, "faces/f40.webp"], [240, 200, "faces/f41.webp"], [240, 199, "faces/f42.webp"], [240, 199, "faces/f43.webp"], [240, 196, "faces/f44.webp"], [240, 206, "faces/f45.webp"], [240, 204, "faces/f46.webp"], [240, 198, "faces/f47.webp"], [240, 237, "faces/f48.webp"], [240, 224, "faces/f49.webp"], [240, 234, "faces/f50.webp"], [240, 236, "faces/f51.webp"], [240, 234, "faces/f52.webp"], [240, 226, "faces/f53.webp"], [240, 240, "faces/f54.webp"], [240, 231, "faces/f55.webp"], [240, 236, "faces/f56.webp"], [240, 229, "faces/f57.webp"], [240, 235, "faces/f58.webp"], [240, 232, "faces/f59.webp"], [240, 233, "faces/f60.webp"], [240, 230, "faces/f61.webp"], [240, 240, "faces/f62.webp"], [240, 233, "faces/f63.webp"], [240, 196, "faces/f64.webp"], [240, 217, "faces/f65.webp"], [240, 202, "faces/f66.webp"], [240, 204, "faces/f67.webp"], [240, 214, "faces/f68.webp"], [240, 231, "faces/f69.webp"], [240, 202, "faces/f70.webp"], [240, 207, "faces/f71.webp"], [240, 211, "faces/f72.webp"], [240, 202, "faces/f73.webp"], [240, 212, "faces/f74.webp"], [240, 196, "faces/f75.webp"], [240, 197, "faces/f76.webp"], [240, 209, "faces/f77.webp"], [240, 213, "faces/f78.webp"], [240, 203, "faces/f79.webp"], [240, 230, "faces/f80.webp"], [240, 225, "faces/f81.webp"], [240, 229, "faces/f82.webp"], [240, 221, "faces/f83.webp"], [240, 223, "faces/f84.webp"], [240, 227, "faces/f85.webp"], [240, 230, "faces/f86.webp"], [240, 225, "faces/f87.webp"], [240, 224, "faces/f88.webp"], [240, 224, "faces/f89.webp"], [240, 223, "faces/f90.webp"], [240, 228, "faces/f91.webp"], [240, 223, "faces/f92.webp"], [240, 228, "faces/f93.webp"], [240, 223, "faces/f94.webp"], [240, 228, "faces/f95.webp"], [240, 210, "faces/f96.webp"], [240, 208, "faces/f97.webp"], [240, 204, "faces/f98.webp"], [240, 206, "faces/f99.webp"], [240, 207, "faces/f100.webp"], [240, 208, "faces/f101.webp"], [240, 205, "faces/f102.webp"], [240, 208, "faces/f103.webp"], [240, 208, "faces/f104.webp"], [240, 210, "faces/f105.webp"], [240, 208, "faces/f106.webp"], [240, 204, "faces/f107.webp"], [240, 208, "faces/f108.webp"], [240, 207, "faces/f109.webp"], [240, 209, "faces/f110.webp"], [240, 206, "faces/f111.webp"], [240, 221, "faces/f112.webp"], [240, 224, "faces/f113.webp"], [240, 221, "faces/f114.webp"], [240, 217, "faces/f115.webp"], [240, 214, "faces/f116.webp"], [240, 222, "faces/f117.webp"], [240, 222, "faces/f118.webp"], [240, 221, "faces/f119.webp"], [240, 224, "faces/f120.webp"], [240, 220, "faces/f121.webp"], [240, 218, "faces/f122.webp"], [240, 221, "faces/f123.webp"], [240, 219, "faces/f124.webp"], [240, 218, "faces/f125.webp"], [240, 219, "faces/f126.webp"], [240, 216, "faces/f127.webp"]];
@@ -686,6 +744,16 @@ var COACHES=[["Алекс Фергюсон", "Давление до послед
    большое обновление — первая цифра (v2.0 → v3.0), обычное — вторая (v2.0 → v2.1).
    main — главные изменения, minor — мелкие (показываются мельче). */
 var CHANGELOG=[
+ {v:'3.3',d:'23.12.2026',
+  main:['Матч на весь экран: поле стоит вертикально и стало заметно крупнее',
+   'Вместо точек лица футболистов, те же, что на карточках',
+   'Гол: замедление, карточка автора и повтор. Нажмите на поле, чтобы пропустить повтор',
+   'Комментарии с шутками про драфт: сколько стоил, откуда пришёл, что натворил',
+   'Лента матча: голы, пенальти, карточки и травмы по минутам',
+   'После матча экран итога: счёт, лента и таблица, оттуда сразу следующий матч',
+   'Чемпион в церемонии: кубок, состав на поле и салют'],
+  minor:['Экран телефона не гаснет, пока идёт игра',
+   'Правила спрятаны под кнопку «?», на экранах меньше текста']},
  {v:'3.2.1',d:'22.12.2026',
   main:['Айфон: названия позиций на карточках +3 больше не налезают друг на друга',
    'Айфон: закрытые карточки той же высоты, что и открытые, ряды не прыгают',
@@ -1254,6 +1322,8 @@ function runTournament(mode){
   }
   return sim;
 }
+/* Кого назвать победителем на экране: в ответном матче плей-офф это тот, кто прошёл дальше по сумме двух матчей */
+function throughOf(m){return m.adv!==undefined?m.adv:winnerOf(m)}
 function winnerOf(m){if(m.gh!==m.ga)return m.gh>m.ga?m.h:m.a;if(m.pen)return m.pen[0]>m.pen[1]?m.h:m.a;return -1}
 /* Номер решающего матча: финал, последний матч серии, а в лиге матч, после которого первое место уже не изменить */
 function decisiveIx(sim){
@@ -1715,42 +1785,165 @@ function animSpeed(){try{return localStorage.getItem(PFX+'fd-spd')==='2'?2:1}cat
 
 function startAnim(idx){
   var sim=S['sim'+S.simTab], m=sim.matches[idx], maxM=m.et?120:93, T=m.et?MATCH_T*1.3:MATCH_T;
-  var A=ANIM={sim:sim,idx:idx,m:m,el:0,t:0,gh:0,ga:0,qi:0,dur:Math.max(T*.25,T-1.5-6.2*m.ev.length),maxM:maxM,last:0,spd:animSpeed(),
+  var A=ANIM={sim:sim,idx:idx,m:m,el:0,t:0,gh:0,ga:0,qi:0,dur:Math.max(T*.25,T-1.5-8.5*m.ev.length),maxM:maxM,last:0,spd:animSpeed(),
     pins:[],out:[],ball:{x:PL/2,y:PW/2,z:0},F:null,holder:null,loose:null,phase:'play',act:.5,restart:.7,kick:m.h,press:{},trail:[],
-    msg:'',msgT:0,msgBig:false,flash:0,flashC:'#fff',cam:{z:1,x:PL/2,y:PW/2},camT:null,done:false,inc:m.inc||[],inci:0,pendOff:[],so:null,wait:0};
+    feed:matchFeed(sim,m),seen:[],hist:[],rep:null,pop:null,im:{},spr:{},msg:'',msgT:0,msgBig:false,flash:0,flashC:'#fff',cam:{z:1,x:PL/2,y:PW/2},camT:null,done:false,inc:m.inc||[],inci:0,pendOff:[],so:null,wait:0};
   A.q=m.ev.map(function(e){return {e:e,t:evTime(e)}}).concat((m.pm||[]).map(function(e){return {e:e,t:evTime(e),lost:1}})).sort(function(a,b){return a.t-b.t});
   A.pins=animPins(sim,m.h,true).concat(animPins(sim,m.a,false));
   A.cv=document.createElement('canvas');A.cv.className='pitch';
   A.ctx=A.cv.getContext?A.cv.getContext('2d'):null;
   if(!A.ctx||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)){finishAnim();return}
   A.kp=teamPins(m.h,true).sort(function(a,b){return b.bu-a.bu})[0];A.kp.x=PL/2-A.kp.dir*1.6;A.kp.y=PW/2;
-  A.live=Date.now();sfx('whistle');
-  render();
-  var ab=document.querySelector('.animbox');if(ab&&ab.scrollIntoView){try{ab.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}}
+  A.big=A.pins.length>17;
+  A.pins.forEach(function(p){var fi=faceOf(p.id);if(fi>=0){var im=A.im[p.id]=new Image();im.src=FACES[fi][2]}});
+  A.live=Date.now();sfx('whistle');say(introLine(sim,idx),'',2.4);
+  try{render()}catch(err){A.err=String(err);window.ANIM_ERR=(window.ANIM_ERR||[]).concat(A.err).slice(-5);if(ANIM===A)finishAnim();return}
   requestAnimationFrame(function step(ts){
     if(!ANIM||ANIM!==A||A.done)return;
     // Safari после сворачивания или поворота может выдать кадр «из прошлого»: время назад не идёт
     var dt=Math.max(0,Math.min(.05,(ts-(A.last||ts))/1000))||0;A.last=ts;
     try{
-      if(dt>0)for(var i=0;i<A.spd;i++){animTick(dt);if(ANIM!==A||A.done)return}
+      if(dt>0)for(var i=0;i<A.spd;i++){animTick(A.F&&A.F.slow?dt*.5:dt);if(ANIM!==A||A.done)return} // удар, после которого гол, летит замедленно
       if(!animSane(A))throw new Error('anim state');
       animDraw();
     }catch(err){A.err=String(err);window.ANIM_ERR=(window.ANIM_ERR||[]).concat(A.err).slice(-5);if(ANIM===A&&!A.done)finishAnim();return} // счёт посчитан заранее: показываем верный итог, а не зависший матч
     requestAnimationFrame(step);
   });
 }
+/* --- трансляция: повтор гола, карточка автора, лента, шутки. Всё это только показ, на счёт не влияет --- */
+function histPush(A){
+  A.hist.push({t:A.t,b:[A.ball.x,A.ball.y,A.ball.z||0],p:A.pins.map(function(p){return [p,p.x,p.y,p.dive||0,p.vy]})});
+  while(A.hist.length&&A.t-A.hist[0].t>1.5)A.hist.shift();
+}
+function repStart(){
+  var A=ANIM,q=A.repSrc;A.repSrc=null;if(!q||q.fr.length<20)return;
+  var last=q.fr[q.fr.length-1];
+  A.rep={fr:q.fr,sg:q.sg,id:q.id,t:0,len:last.t-q.fr[0].t,i:0,cam:{z:1.9,x:last.b[0]-q.sg*14,y:PW/2}};
+}
+function repTick(dt){
+  var A=ANIM,R=A.rep;R.t+=dt*.7;
+  if(R.t>R.len+.16){A.rep=null;return}
+  var f=R.fr[Math.min(R.i,R.fr.length-1)],k=1-Math.exp(-dt*5),gx=R.sg>0?PL:0;
+  R.cam.x+=(f.b[0]*.55+gx*.45-R.cam.x)*k;R.cam.y+=(f.b[1]*.6+PW/2*.4-R.cam.y)*k;
+}
+function repView(A){ // кадр повтора в том же виде, в каком animDraw рисует живую игру
+  var R=A.rep,fr=R.fr,t=fr[0].t+Math.min(R.t,R.len);
+  while(R.i<fr.length-2&&fr[R.i+1].t<=t)R.i++;
+  var a=fr[R.i],b=fr[R.i+1]||a,k=b.t>a.t?clamp((t-a.t)/(b.t-a.t),0,1):0,same=a.p.length===b.p.length,star=null,trail=[];
+  var pins=a.p.map(function(q,j){var w=same?b.p[j]:q,p=q[0],o={id:p.id,t:p.t,gk:p.gk,sub:p.sub,x:q[1]+(w[1]-q[1])*k,y:q[2]+(w[2]-q[2])*k,dive:q[3],vy:q[4],pulse:0};if(p.id===R.id)star=o;return o});
+  for(var i=Math.max(0,R.i-8);i<R.i;i++)trail.push({x:fr[i].b[0],y:fr[i].b[1]});
+  return {pins:pins,out:[],holder:null,star:star,trail:trail,cam:R.cam,ball:{x:a.b[0]+(b.b[0]-a.b[0])*k,y:a.b[1]+(b.b[1]-a.b[1])*k,z:a.b[2]+(b.b[2]-a.b[2])*k}};
+}
+function drawRep(ctx,W,Hh,A){
+  var a=clamp(1-A.rep.t*7,0,1);
+  ctx.strokeStyle='rgba(255,77,77,.9)';ctx.lineWidth=4;ctx.strokeRect(2,2,W-4,Hh-4);
+  ctx.fillStyle='rgba(3,6,20,.82)';ctx.fillRect(4,4,92,28);ctx.fillRect(W-184,Hh-30,180,26);
+  ctx.textAlign='left';ctx.font='800 13px system-ui,sans-serif';ctx.fillStyle='#ff4d4d';ctx.beginPath();ctx.arc(18,18,4.5,0,7);ctx.fill();
+  ctx.fillStyle='#fff';ctx.fillText('ПОВТОР',29,22.6);
+  ctx.textAlign='center';ctx.font='600 12px system-ui,sans-serif';ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillText('нажмите, чтобы пропустить',W-94,Hh-12.8);
+  if(a>0){ctx.fillStyle='rgba(255,255,255,'+(a*.85)+')';ctx.fillRect(0,0,W,Hh)}
+}
+/* Карточка автора гола вылетает на свободную половину поля */
+function goalPop(e){
+  var A=ANIM,h=document.getElementById('animHost');popOff();A.pop={el:null};if(!h)return;
+  var f=A.feed.filter(function(x){return x.e===e})[0],p=PLAYERS[e.p],own=e.og?rival(e.t):e.t,d=document.createElement('div');
+  d.className='gpop '+(h.clientHeight>h.clientWidth?'':'hz ')+(dirOf(e.t)>0?'lo':'hi')+(e.og?' og':'');d.style.setProperty('--c',col(e.t));
+  d.innerHTML='<div class="gpc">'+openCard(p,own,esc(S.names[own]))+'</div><div class="gpt"><b>'+(e.og?'АВТОГОЛ':'ГОЛ!')+'</b><span>'+e.m+"' · "+esc(S.names[e.t])+'</span>'+(f&&f.q?'<em>'+esc(f.q)+'</em>':'')+'</div>';
+  h.appendChild(d);A.pop.el=d;
+}
+function popOff(){var A=ANIM;if(A&&A.pop){if(A.pop.el&&A.pop.el.parentNode)A.pop.el.parentNode.removeChild(A.pop.el);A.pop=null}}
+function feedMark(e){
+  var A=ANIM;if(A.seen.indexOf(e)>=0)return;A.seen.push(e);
+  var el=document.getElementById('liveFeed');if(el){el.innerHTML=feedHTML(liveItems(A));el.scrollTop=0}
+}
+function liveItems(A){return A.seen.map(function(e){return A.feed.filter(function(x){return x.e===e})[0]}).filter(Boolean).reverse()}
+function feedHTML(l){return l.map(function(x){return '<div class="fi'+(x.big?' big1':'')+'" style="--c:'+col(x.t)+'"><b>'+x.min+'</b><i>'+x.ic+'</i><div>'+esc(x.tx)+(x.sc?' <u>'+x.sc+'</u>':'')+(x.q?'<small>'+esc(x.q)+'</small>':'')+'</div></div>'}).join('')}
+function coinsTx(n){return n+' '+plural(n,'койн','койна','койнов')}
+/* Откуда футболист взялся: купили, достался бесплатно, из бокса, +1 или +3 */
+function gotHow(id){
+  for(var ci=0;ci<S.deck.length;ci++)if(cardPid(ci)===id&&takenBy(ci)>=0)return {k:S.deck[ci].k==='b'?'box':priceOf(ci)?'buy':'free',pr:priceOf(ci)};
+  return {k:(S.bonus||[]).indexOf(id)>=0?'bonus':'extra',pr:-1};
+}
+var QUSED=[];
+/* L — пары [вес, текст]. Недавние шутки не повторяются, пока есть другие */
+function quipPick(L){
+  var f=L.filter(function(x){return QUSED.indexOf(x[1])<0});if(!f.length)f=L;if(!f.length)return '';
+  var s=0,i;for(i=0;i<f.length;i++)s+=f[i][0];var r=Math.random()*s;for(i=0;i<f.length-1;i++){r-=f[i][0];if(r<=0)break}
+  QUSED=QUSED.concat(f[i][1]).slice(-24);return f[i][1];
+}
+/* n — какой это гол футболиста в матче, my и op — счёт после гола глазами забившей команды */
+function quipGoal(sim,m,e,n,my,op){
+  var L=[],p=PLAYERS[e.p],g=gotHow(e.p),pr=g.pr,late=e.et?e.m>=112:e.m>=85,bo=boostOf(e.p);
+  function add(w){for(var i=1;i<arguments.length;i++)L.push([w,arguments[i]])}
+  if(e.og){add(1,'Красиво. Жаль, что в свои','Соперники благодарят за помощь','Перепутал ворота, бывает','Это не считается за передачу');if(pr>0)add(3,'И за это отдали '+coinsTx(pr)+'!');return quipPick(L)}
+  if(n>=4)add(20,'Уже '+n+'-й за матч. Остановите его!');
+  else if(n===3){add(16,'Хет-трик! Мяч забирает домой');if(pr>0&&pr<=5)add(16,'Хет-трик за '+coinsTx(pr)+'. Сделка века!')}
+  else if(n===2){add(6,'Дубль! Разошёлся не на шутку','Второй! Его вообще кто-нибудь держит?');if(pr>0&&pr<=3)add(12,'Куплен за '+coinsTx(pr)+', а забивает второй!')}
+  if(my===op)add(3,late?'Спасение на последних минутах!':'Всё начинается заново!','Сравняли!');
+  if(my-op===1&&late)add(8,'Вот это концовка!','Нервы на пределе!');
+  if(my-op>=4)add(6,'Это уже разгром','Табло просит пощады');
+  if(op-my>=3&&my===1&&m.ev.filter(function(x){return x.t===e.t}).length===1)add(6,'Гол престижа. Хоть что-то');
+  if(my===1&&op===0&&e.m<=8)add(6,'Зрители ещё не расселись!');
+  if(e.pen)add(3,'С точки не промахнулся','Хладнокровно. Вратарь ни при чём');
+  if(e.et)add(6,'В дополнительное время, когда ног уже нет!');
+  if(g.k==='free')add(5,'Достался бесплатно, забивает по-настоящему','Ноль койнов. Ноль! И гол');
+  if(g.k==='box')add(5,'Из мистери бокса прямо в ворота','Вот что лежало в боксе!');
+  if(g.k==='bonus')add(5,'Пришёл как случайный +1. Судьба!','Его даже не выбирали, а он забивает');
+  if(g.k==='extra')add(4,'Один из +3 отрабатывает доверие','Пришёл на 11×11 и сразу по делу');
+  if(pr===1)add(7,'Куплен за 1 койн. Лучшая инвестиция вечера','1 койн! Остальные за столом кусают локти');
+  else if(pr>=2&&pr<=4)add(4,'Всего '+coinsTx(pr)+', а пользы на десять','Недорого взяли: '+coinsTx(pr));
+  else if(pr>=5&&pr<10)add(2,coinsTx(pr)+' потрачены не зря');
+  else if(pr>=10)add(6,coinsTx(pr)+' '+plural(pr,'начинает','начинают','начинают')+' отбиваться','Вот за это и платили '+coinsTx(pr));
+  if(p.t===0)add(3,'Легенда делает своё дело','Класс не пропьёшь');
+  if(p.t===4)add(5,'Плохой? Расскажите это вратарю','Редкость плохая, гол отличный');
+  if(p.t===3)add(3,'Средний, говорили они');
+  if(p.r==='CB'||p.r==='FB')add(4,'Защитник! А кто дома остался?');
+  if(sim.teams[e.t].cap===e.p)add(4,'Капитан ведёт за собой');
+  if(bo>=3)add(5,'Прокачка на +'+bo+' сработала');
+  var gk=sim.teams[e.t===m.h?m.a:m.h].gk,gp=gotHow(gk).pr;if(gp>=8&&!e.pen&&!(m.inc||[]).some(function(c){return c.p===gk&&c.k!=='y'}))add(3,'Вратарь за '+coinsTx(gp)+' такого не ждал');
+  add(1,'Не берётся!','Вот это удар!','Стадион на ногах!','Вратарь только проводил взглядом');
+  return quipPick(L);
+}
+/* Вся лента матча заранее: по ходу игры открывается по событиям, после матча видна целиком */
+function matchFeed(sim,m){
+  var L=[],gh=0,ga=0,n={};
+  function mn(x){return x.m+"'"}
+  var all=m.ev.map(function(e){return [e,0]}).concat((m.pm||[]).map(function(e){return [e,1]}),(m.inc||[]).map(function(e){return [e,2]}));
+  all.sort(function(a,b){return ((a[0].et||0)-(b[0].et||0))||(a[0].m-b[0].m)});
+  all.forEach(function(x){
+    var e=x[0],nm=PLAYERS[e.p].n,g;
+    if(x[1]===0){
+      if(e.t===m.h)gh++;else ga++;if(!e.og)n[e.p]=(n[e.p]||0)+1;
+      L.push({e:e,t:e.t,min:mn(e),ic:'⚽',tx:nm+(e.og?' (автогол)':e.pen?' (пенальти)':''),sc:gh+':'+ga,big:1,q:quipGoal(sim,m,e,n[e.p]||0,e.t===m.h?gh:ga,e.t===m.h?ga:gh)});
+    }else if(x[1]===1)L.push({e:e,t:e.t,min:mn(e),ic:e.k==='save'?'🧤':'❌',tx:nm+(e.k==='save'?': пенальти отбит':': пенальти мимо'),q:quipPick(e.k==='save'?[[1,'Вратарь угадал угол'],[1,'Вратарь прочитал его как открытую книгу']]:[[1,'Бывает и с великими'],[1,'Мяч ещё ищут']])});
+    else{
+      g=gotHow(e.p).pr;
+      if(e.k==='y')L.push({e:e,t:e.t,min:mn(e),ic:'🟨',tx:nm});
+      else if(e.k==='inj')L.push({e:e,t:e.t,min:mn(e),ic:'🚑',tx:nm+': травма',q:quipPick([[1,'Команда доигрывает в меньшинстве'],[1,'Замен нет, терпим']])});
+      else L.push({e:e,t:e.t,min:mn(e),ic:'🟥',tx:nm+': удаление',q:quipPick([[1,'Минус один до конца матча'],[1,'Раздевалка в той стороне']].concat(g>0?[[2,coinsTx(g)+' '+plural(g,'ушёл','ушли','ушли')+' с поля пешком']]:[]))});
+    }
+  });
+  return L;
+}
+/* Первая фраза матча: если в этом турнире пара уже играла, напоминаем счёт */
+function introLine(sim,idx){
+  var m=sim.matches[idx],pr=null;
+  for(var i=0;i<idx;i++){var x=sim.matches[i];if((x.h===m.h&&x.a===m.a)||(x.h===m.a&&x.a===m.h))pr=x}
+  if(pr){var f=pr.h===m.h;return 'В прошлый раз было '+(f?pr.gh+':'+pr.ga:pr.ga+':'+pr.gh)}
+  return m.fin?'Финал! Всё решится здесь':quipPick([[1,'Поехали!'],[1,'Телефоны не отбирать, все смотрят'],[1,'Сейчас узнаем, кто умеет покупать'],[1,'Составы собраны, отступать некуда']]);
+}
 function animSane(A){ // координаты целы и матч не идёт вечно
   if(!isFinite(A.ball.x+A.ball.y+A.el)||A.t>240)return false;
   for(var i=0;i<A.pins.length;i++)if(!isFinite(A.pins[i].x+A.pins[i].y))return false;
   return true;
 }
-function animMinute(){var A=ANIM,v=Math.min(A.maxM,A.el/A.dur*A.maxM+1e-6),q=A.q[A.qi];if(A.phase==='goal'&&A.lastQ)q=A.lastQ;return q&&(q.e.et||v<=91)?Math.min(v,q.e.m):v}
+function animMinute(){var A=ANIM,v=Math.min(A.maxM,A.el/A.dur*A.maxM+1e-6),q=A.q[A.qi];if((A.phase==='goal'||A.rep)&&A.lastQ)q=A.lastQ;return q&&(q.e.et||v<=91)?Math.min(v,q.e.m):v}
 function evTime(e){var A=ANIM,mm=(A.m.et&&!e.et)?Math.min(e.m,90.9):e.m;return Math.max(.3,mm/A.maxM*A.dur)}
 
 /* --- мяч --- */
 function kickBall(tx,ty,d,o){
   var A=ANIM;o=o||{};
-  A.F={x0:A.ball.x,y0:A.ball.y,tx:tx,ty:ty,t:0,d:Math.max(.12,d),h:o.h||0,to:o.to||null,shot:!!o.shot,done:o.done||null};
+  A.F={x0:A.ball.x,y0:A.ball.y,tx:tx,ty:ty,t:0,d:Math.max(.12,d),h:o.h||0,to:o.to||null,shot:!!o.shot,slow:!!o.slow,done:o.done||null};
   A.holder=null;A.loose=null;A.trail=[];
 }
 function passTo(p,o){ // пас на ход: точка приёма считается с учётом бега партнёра
@@ -1942,13 +2135,13 @@ function goalShot(s){
   var d=Math.sqrt(Math.pow(gx-A.ball.x,2)+Math.pow(ty-A.ball.y,2));
   g.go={x:gx-sg*1.3,y:PW/2+(Math.random()<.55?-side*rr(1,2.4):side*rr(.2,1)),v:9};g.dive=.6;
   if(h)h.go=null;
-  kickBall(gx+sg*1.5,ty,s.tf||clamp(d/38,.2,.6),{shot:1,done:function(){goal(B.q)}});
+  kickBall(gx+sg*1.5,ty,s.tf||clamp(d/38,.2,.6),{shot:1,slow:1,done:function(){goal(B.q)}});
 }
 function goal(q){
   var A=ANIM,e=q.e,sg=dirOf(e.t),sp=pinOf(e.p);A.el=Math.max(A.el,q.t);A.qi++;A.lastQ=q;
   if(e.t===A.m.h)A.gh++;else A.ga++;
   say('⚽ ГОЛ! '+PLAYERS[e.p].n+(e.og?' (автогол)':e.pen?' (пенальти)':''),true,1.9);
-  A.phase='goal';A.cel=1.7;A.flash=1;A.flashC=col(e.t);A.plan=null;A.pen=null;A.net=1;A.camT=null;A.kick=rival(e.t);A.holder=null;A.F=null;
+  A.phase='goal';A.cel=2.3;feedMark(e);goalPop(e);A.repSrc={fr:A.hist,sg:sg,id:e.p};A.hist=[];A.flash=1;A.flashC=col(e.t);A.plan=null;A.pen=null;A.net=1;A.camT=null;A.kick=rival(e.t);A.holder=null;A.F=null;
   if(typeof snd==='function')SND.goalH=snd('goal')||SND.goalH;
   A.pins.forEach(function(p){p.go=null;p.fix=0});
   // автор бежит к угловому флажку, ближние партнёры за ним, соперники возвращаются к центру
@@ -1961,7 +2154,7 @@ function goal(q){
   teamPins(rival(e.t),true).forEach(function(p){p.go={x:p.x-sg*9,y:p.y,v:4}});
 }
 function kickoff(){
-  var A=ANIM;A.pins.forEach(function(p){p.go=null;p.fix=0;p.dive=0});A.phase='play';A.restart=2.2;A.back=0;A.net=0;A.lastPoss=A.kick;A.press={};
+  var A=ANIM;A.pins.forEach(function(p){p.go=null;p.fix=0;p.dive=0});A.phase='play';A.restart=2.2;A.back=0;A.net=0;A.lastPoss=A.kick;A.press={};A.hist=[];
 }
 
 /* --- пенальти --- */
@@ -1995,7 +2188,7 @@ function spotKick(k,T,O,res,after){ // удар с точки: res 1 — гол,
   kickBall(tx,ty,.36,{shot:1,done:function(){
     g.acc=0;
     if(res===1){after(1);return}
-    if(res===0){say('СЕЙВ! '+PLAYERS[g.id].n,true,1.6);kickBall(gx-sg*rr(9,14),ty+side*rr(8,14),.6,{h:2})}
+    if(res===0){say(g.sub?'СЕЙВ! Полевой в воротах!':'СЕЙВ! '+PLAYERS[g.id].n,true,1.6);kickBall(gx-sg*rr(9,14),ty+side*rr(8,14),.6,{h:2})}
     else if(post){say('ШТАНГА!',true,1.6);kickBall(gx-sg*rr(10,16),ty+side*rr(3,8),.5,{})}
     else say('МИМО! '+PLAYERS[k.id].n,true,1.6);
     sfx('goal',.28);after(0);
@@ -2020,7 +2213,7 @@ function tickPen(dt){
     A.pins.forEach(function(p){if(p!==k&&!p.gk){p.fix=0;if(Math.abs(p.x-sx)<20)p.go={x:p.x+ref.dir*5,y:p.y+(PW/2-p.y)*.15,v:8}}});
     spotKick(k,P.T,P.O,P.q.lost?(P.q.e.k==='save'?0:2):1,function(ok){
       if(ok){goal(P.q);return}
-      A.el=Math.max(A.el,P.q.t);A.qi++;P.st='over';P.t=0;
+      A.el=Math.max(A.el,P.q.t);A.qi++;P.st='over';P.t=0;feedMark(P.q.e);
     });
   }}
   else if(P.st==='over'){if(P.t>1.35){
@@ -2061,7 +2254,7 @@ function tickSO(dt){
     var last=o.i>=m.pk.length-1;
     if(o.t>(last?.8:.5)){
       A.net=0;k.go={x:k.home?k.home.x:PL/2-3,y:k.home?k.home.y:PW/2,v:13}; // на своё место в строю
-      if(last){o.st='end';o.t=0;var w=winnerOf(m);say('🏆 По пенальти '+m.pen[0]+':'+m.pen[1]+' побеждает '+S.names[w],true,3);teamPins(w,true).forEach(function(p){p.go={x:PL-20+rr(-6,6),y:PW/2+rr(-9,9),v:11}});A.flash=.8;A.flashC=col(w)}
+      if(last){o.st='end';o.t=0;var w=m.pen[0]>m.pen[1]?m.h:m.a;say('🏆 По пенальти '+m.pen[0]+':'+m.pen[1]+' побеждает '+S.names[w],true,3);teamPins(w,true).forEach(function(p){p.go={x:PL-20+rr(-6,6),y:PW/2+rr(-9,9),v:11}});A.flash=.8;A.flashC=col(w)}
       else{o.i++;o.st='go';o.t=0;soLine()}
     }
   }else if(o.st==='end'&&o.t>2.2)finishAnim();
@@ -2069,7 +2262,7 @@ function tickSO(dt){
 
 /* --- карточки и травмы: сообщение в свою минуту, игрок уходит с поля пешком --- */
 function fireInc(c){
-  var A=ANIM,n=PLAYERS[c.p].n,pin=pinOf(c.p);
+  var A=ANIM,n=PLAYERS[c.p].n,pin=pinOf(c.p);feedMark(c);
   if(c.k==='y'){if(A.phase==='play'||A.phase==='build')say('🟨 '+n,'',1.2);return}
   if(c.k==='inj')say('🚑 Травма: '+n+' уходит с поля',true);
   else say((c.k==='yr'?'🟨🟥 Вторая жёлтая! ':'🟥 Удаление! ')+n,true);
@@ -2115,7 +2308,7 @@ function animTick(dt){
   }
   if(A.phase==='goal'){
     A.cel-=dt;
-    if(A.cel<.7&&A.net){A.net=0;kickBall(PL/2,PW/2,.65,{h:3});A.back=1;A.pins.forEach(function(p){p.go=null})} // мяч возвращают в центр, все бегут на свои половины
+    if(A.cel<.7&&A.net){popOff();repStart();A.net=0;kickBall(PL/2,PW/2,.65,{h:3});A.back=1;A.pins.forEach(function(p){p.go=null})} // мяч возвращают в центр, все бегут на свои половины
     if(A.cel<=0)kickoff();
   }else if(A.phase==='build'){
     A.el=Math.min(A.el+dt,Math.max(A.el,ne.t));tickBuild(dt);
@@ -2125,9 +2318,9 @@ function animTick(dt){
   else if(A.phase==='so'){tickSO(dt);if(ANIM!==A||A.done)return}
   else{
     A.bt=0;
-    if(!ne||A.el+dt<ne.t)A.el+=dt;
+    if(!A.rep&&(!ne||A.el+dt<ne.t))A.el+=dt; // во время повтора матч стоит: иначе часы потом прыгают, а удаление проходит незамеченным
     if(A.restart>0){
-      A.restart-=dt;A.rsT=(A.rsT||0)+dt;
+      A.restart-=dt;A.rsT=(A.rsT||0)+dt;if(A.rep&&A.restart<.05)A.restart=.05; // игра ждёт конца повтора
       // розыгрыш, как только все на своих половинах
       if(A.restart>.12&&A.restart<1.5&&A.pins.every(function(p){return U(p)<PL/2+1.5}))A.restart=.12;
       if(A.restart<=0&&A.kp&&Math.abs(A.kp.x-PL/2)+Math.abs(A.kp.y-PW/2)>3.2&&A.rsT<4)A.restart=.02; // мяч ждёт того, кто разыгрывает
@@ -2138,7 +2331,7 @@ function animTick(dt){
     else if(ne&&A.el>=ne.t-LEAD&&!A.F){planAttack(ne)}
     else if(A.holder&&!A.F){A.act-=dt;if(A.act<=0){A.act=rr(.4,.9);playAct()}}
     else if(!A.F&&!A.loose){A.loose=nearest(teamPins(A.lastPoss===undefined?m.h:A.lastPoss,true),A.ball.x,A.ball.y)}
-    if(A.phase==='play'&&A.el>=A.dur&&!ne&&A.inci>=A.inc.length){
+    if(A.phase==='play'&&A.el>=A.dur&&!ne&&!A.rep&&A.inci>=A.inc.length){
       if(m.pk&&m.pk.length){A.el=A.dur;startSO()}
       else{
         if(!A.endT){A.endT=m.pen?2.4:1.5;say('Финальный свисток · '+A.gh+':'+A.ga+(m.pen?' · пенальти '+m.pen[0]+':'+m.pen[1]:'')+(m.et?' (доп. время)':''),true,3)}
@@ -2150,66 +2343,100 @@ function animTick(dt){
   A.pins.forEach(function(p){moveP(p,dt);if(p.dive>0&&!A.pen&&A.phase!=='so'&&A.phase!=='goal')p.dive=Math.max(0,p.dive-dt)});
   A.out=A.out.filter(function(p){moveP(p,dt);return p.y>-3&&p.y<PW+3});
   separate(dt);
+  if(A.phase==='play'||A.phase==='build'||A.phase==='pen')histPush(A);
+  if(A.rep)repTick(dt);
   // камера: приближается только на пенальти
   var c=A.cam,ct=A.camT||{z:1,x:PL/2,y:PW/2},ck=1-Math.exp(-dt*3.4);c.z+=(ct.z-c.z)*ck;c.x+=(ct.x-c.x)*ck;c.y+=(ct.y-c.y)*ck;
 }
+/* Поле целиком помещается в свой блок. На телефоне оно стоит вертикально: хозяева атакуют вверх. Логика матча об этом
+   не знает, поворот живёт только здесь: pt() переводит метры в точки экрана. */
 function animDraw(){
-  var A=ANIM,cv=A.cv,ctx=A.ctx,W=cv.clientWidth||640,pad=14,sc=(W-pad*2)/PL,Hh=Math.round(PW*sc+pad*2),dpr=Math.min(3,window.devicePixelRatio||1);
-  if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(Hh*dpr)}
-  var c=A.cam,z=c.z,hx=W/2/(sc*z),hy=Hh/2/(sc*z),mp=pad/sc,cx=clamp(c.x,Math.min(PL/2,hx-mp),Math.max(PL/2,PL+mp-hx)),cy=clamp(c.y,Math.min(PW/2,hy-mp),Math.max(PW/2,PW+mp-hy)),s=sc*z,ox=W/2-cx*s,oy=Hh/2-cy*s;
-  function px(x){return ox+x*s}
-  function py(y){return oy+y*s}
+  var A=ANIM,cv=A.cv,ctx=A.ctx,W=cv.clientWidth||360,Hh=cv.clientHeight||520,dpr=Math.min(3,window.devicePixelRatio||1),vert=Hh>W*1.02;
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(Hh*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(Hh*dpr);A.pcv=null}
+  var V=A.rep?repView(A):A, c=V.cam, z=c.z, LX=vert?Hh:W, LY=vert?W:Hh, px0=16, py0=8;
+  var sc=Math.min((LX-px0*2)/PL,(LY-py0*2)/PW), s=sc*z, hx=LX/2/s, hy=LY/2/s, mx=px0/sc, my=py0/sc;
+  var cx=clamp(c.x,Math.min(PL/2,hx-mx),Math.max(PL/2,PL+mx-hx)), cy=clamp(c.y,Math.min(PW/2,hy-my),Math.max(PW/2,PW+my-hy));
+  var ox=vert?W/2-cy*s:W/2-cx*s, oy=vert?Hh/2+cx*s:Hh/2-cy*s;
+  function pt(x,y){return vert?[ox+y*s,oy-x*s]:[ox+x*s,oy+y*s]}
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  if(!A.bg||A.bgH!==Hh){A.bg=ctx.createLinearGradient(0,0,0,Hh);A.bg.addColorStop(0,'#2f8f4a');A.bg.addColorStop(1,'#226d37');A.vg=ctx.createRadialGradient(W/2,Hh/2,Hh*.2,W/2,Hh/2,W*.7);A.vg.addColorStop(0,'rgba(0,0,0,0)');A.vg.addColorStop(1,'rgba(0,0,0,.28)');A.bgH=Hh}
-  ctx.fillStyle=A.bg;ctx.fillRect(0,0,W,Hh);
-  ctx.fillStyle='rgba(255,255,255,.045)';for(var i=1;i<12;i+=2)ctx.fillRect(px(PL*i/12),py(0),PL/12*s,PW*s);
-  ctx.fillStyle=A.vg;ctx.fillRect(0,0,W,Hh);
-  // разметка
-  ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=1.6*Math.sqrt(z);
-  ctx.strokeRect(px(0),py(0),PL*s,PW*s);
-  ctx.beginPath();ctx.moveTo(px(PL/2),py(0));ctx.lineTo(px(PL/2),py(PW));ctx.moveTo(px(PL/2)+9.15*s,py(PW/2));ctx.arc(px(PL/2),py(PW/2),9.15*s,0,7);ctx.stroke();
-  [0,1].forEach(function(r){
-    var g=r?PL:0,d=r?-1:1,a=Math.acos((BOX-SPOT)/9.15);
-    ctx.strokeRect(Math.min(px(g),px(g+d*BOX)),py(PW/2-20.16),BOX*s,40.32*s);ctx.strokeRect(Math.min(px(g),px(g+d*5.5)),py(PW/2-9.16),5.5*s,18.32*s);
-    ctx.beginPath();ctx.arc(px(g+d*SPOT),py(PW/2),9.15*s,r?Math.PI-a:-a,r?Math.PI+a:a);ctx.stroke();
-    ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.arc(px(g+d*SPOT),py(PW/2),1.6*Math.sqrt(z),0,7);ctx.fill();
-    // ворота с сеткой
-    var dep=2.3+(A.net&&Math.abs(A.ball.x-g)<4?.5:0),x0=Math.min(px(g),px(g-d*dep)),gw=dep*s,y0=py(PW/2-3.66),gh=7.32*s;
-    ctx.fillStyle='rgba(255,255,255,.16)';ctx.fillRect(x0,y0,gw,gh);ctx.save();ctx.lineWidth=.6;ctx.strokeStyle='rgba(255,255,255,.4)';ctx.beginPath();
-    for(var k=1;k<7;k++){ctx.moveTo(x0,y0+gh*k/7);ctx.lineTo(x0+gw,y0+gh*k/7)}for(k=1;k<3;k++){ctx.moveTo(x0+gw*k/3,y0);ctx.lineTo(x0+gw*k/3,y0+gh)}ctx.stroke();ctx.restore();
-    ctx.save();ctx.strokeStyle='#fff';ctx.lineWidth=2.4*Math.sqrt(z);ctx.strokeRect(x0,y0,gw,gh);ctx.restore();
-  });
-  if(A.flash>0){ctx.fillStyle=A.flashC;ctx.globalAlpha=A.flash*.3;ctx.fillRect(0,0,W,Hh);ctx.globalAlpha=1}
-  var R=clamp(W/58,6.5,12),RR=R*Math.pow(z,.45);A.md=clamp(R*2.02/sc,2.6,4.6);
-  A.trail.forEach(function(t,i){ctx.beginPath();ctx.arc(px(t.x),py(t.y),RR*.42*(i+1)/A.trail.length,0,7);ctx.fillStyle='rgba(255,255,255,'+(.4*(i+1)/A.trail.length)+')';ctx.fill()});
-  var fs=W>420?10:9.5;ctx.textAlign='center';ctx.font='700 '+(fs*Math.pow(z,.3)).toFixed(1)+'px system-ui,sans-serif';
-  var star=A.phase==='pen'&&A.pen?A.pen.k:A.so?A.so.k:null, sgk=A.phase==='pen'&&A.pen?gkOf(A.pen.O):A.so?gkOf(A.so.O):null, names=[];
-  A.out.concat(A.pins).forEach(function(p){
-    var x=px(p.x),y=py(p.y),cl=col(p.t),rad=RR*(1+(p.pulse>0?.22*Math.abs(Math.sin(p.pulse*7)):0)),gone=A.out.indexOf(p)>=0,dv=p.gk&&p.dive>0&&Math.abs(p.vy)>2.5;
+  if(Math.abs(z-1)<.004){ // без приближения поле не меняется: рисуем его один раз и дальше копируем
+    if(!A.pcv){A.pcv=document.createElement('canvas');A.pcv.width=cv.width;A.pcv.height=cv.height;var pc=A.pcv.getContext('2d');pc.setTransform(dpr,0,0,dpr,0,0);drawPitch(pc,W,Hh,vert,ox,oy,s,1,null)}
+    ctx.drawImage(A.pcv,0,0,W,Hh);
+  }else drawPitch(ctx,W,Hh,vert,ox,oy,s,z,V);
+  if(A.flash>0&&!A.rep){ctx.fillStyle=A.flashC;ctx.globalAlpha=A.flash*.3;ctx.fillRect(0,0,W,Hh);ctx.globalAlpha=1}
+  var R=A.big?clamp(sc*2.45,9,17):clamp(sc*2.95,10,21),RR=R*Math.pow(z,.5);A.md=clamp(R*2.02/sc,2.6,4.6);
+  V.trail.forEach(function(t,i){var q=pt(t.x,t.y);ctx.beginPath();ctx.arc(q[0],q[1],RR*.36*(i+1)/V.trail.length,0,7);ctx.fillStyle='rgba(255,255,255,'+(.45*(i+1)/V.trail.length)+')';ctx.fill()});
+  ctx.textAlign='center';ctx.font='700 '+(11*Math.pow(z,.25)).toFixed(1)+'px system-ui,sans-serif';
+  var star=A.rep?V.star:A.phase==='pen'&&A.pen?A.pen.k:A.so?A.so.k:null, sgk=A.rep?null:A.phase==='pen'&&A.pen?gkOf(A.pen.O):A.so?gkOf(A.so.O):null, names=[], all=V.out.concat(V.pins);
+  if('imageSmoothingQuality' in ctx)ctx.imageSmoothingQuality='high';
+  all.sort(function(a,b){return (a===V.holder||a===star?1:0)-(b===V.holder||b===star?1:0)}).forEach(function(p){
+    var q=pt(p.x,p.y),x=q[0],y=q[1],rad=RR*(1+(p.pulse>0?.22*Math.abs(Math.sin(p.pulse*7)):0)),gone=V.out.indexOf(p)>=0,dv=p.gk&&p.dive>0&&Math.abs(p.vy)>2.5,spr=pinSprite(A,p);
+    if(x<-40||y<-40||x>W+40||y>Hh+40)return;
     if(gone)ctx.globalAlpha=.55;
-    ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(x+1,y+rad*.35,rad,dv?rad*1.5:rad*.95,0,0,7);ctx.fill();
-    if(p===A.holder||p===star){ctx.beginPath();ctx.arc(x,y,rad+3.5,0,7);ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=1.8;ctx.stroke()}
-    ctx.beginPath();if(dv)ctx.ellipse(x,y,rad*.85,rad*1.6,0,0,7);else ctx.arc(x,y,rad,0,7);
-    ctx.fillStyle=p.gk?(p.sub?'#8b8fa3':'#f4f4f4'):cl;ctx.fill();ctx.lineWidth=2.2;ctx.strokeStyle=p.gk?cl:'rgba(10,15,46,.85)';ctx.stroke();
+    ctx.fillStyle='rgba(0,0,0,.32)';ctx.beginPath();ctx.ellipse(x+1,y+rad*.4,rad,rad*.95,0,0,7);ctx.fill();
+    if(p===V.holder||p===star){ctx.beginPath();ctx.arc(x,y,rad+3,0,7);ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=2.4;ctx.stroke()}
+    if(dv){ctx.save();ctx.translate(x,y);if(vert)ctx.scale(1.35,.88);else ctx.scale(.88,1.35);ctx.drawImage(spr,-rad,-rad,rad*2,rad*2);ctx.restore()} // вратарь в прыжке вытянут вдоль ворот
+    else ctx.drawImage(spr,x-rad,y-rad,rad*2,rad*2);
     ctx.globalAlpha=1;
-    if(x>-4&&x<W+4&&y>2&&y<Hh+4&&(W>560||p===A.holder||p===star||p===sgk||p.pulse>0))names.push([p.sub?'замена':shortN(p),x,y-rad-5]);
+    if(x>-4&&x<W+4&&y>2&&y<Hh+4&&(sc>7||p===V.holder||p===star||p===sgk||p.pulse>0))names.push([p.sub?'замена':shortN(p),x,y-rad-6]);
   });
   // мяч: на навесе он крупнее и отрывается от тени
-  var b=A.ball,bz=b.z||0,bx=px(b.x),by=py(b.y),br=RR*.46*(1+bz*.05);
+  var b=V.ball,bz=b.z||0,bq=pt(b.x,b.y),bx=bq[0],by=bq[1],br=clamp(RR*.4,4,8)*(1+bz*.05);
   ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(bx+1,by+br*.5,br,br*.6,0,0,7);ctx.fill();
-  by-=bz*s*.55;ctx.beginPath();ctx.arc(bx,by,br,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=1.3;ctx.strokeStyle='#111';ctx.stroke();
-  ctx.lineWidth=2.6;ctx.strokeStyle='rgba(6,30,14,.75)';ctx.fillStyle='#fff';ctx.lineJoin='round';
-  names.forEach(function(n){var w2=ctx.measureText(n[0]).width/2+3,nx=clamp(n[1],w2,W-w2),ny=Math.max(11,n[2]);ctx.strokeText(n[0],nx,ny);ctx.fillText(n[0],nx,ny)});
-  if(A.so)drawPk(ctx,W);
+  by-=bz*s*.55;ctx.beginPath();ctx.arc(bx,by,br,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=1.4;ctx.strokeStyle='#111';ctx.stroke();
+  ctx.lineWidth=3;ctx.strokeStyle='rgba(6,30,14,.85)';ctx.fillStyle='#fff';ctx.lineJoin='round';
+  names.forEach(function(n){var w2=ctx.measureText(n[0]).width/2+3,nx=clamp(n[1],w2,W-w2),ny=Math.max(12,n[2]);ctx.strokeText(n[0],nx,ny);ctx.fillText(n[0],nx,ny)});
+  if(A.rep)drawRep(ctx,W,Hh,A);
+  if(A.so)drawPk(ctx,W,Hh,vert);
   function put(id,v){var el=document.getElementById(id);if(el&&el.textContent!==v)el.textContent=v}
   put('animScore',A.gh+' : '+A.ga);put('animMin',Math.floor(animMinute())+"'");
   var ms=document.getElementById('animMsg'),on=A.msgT>0,cn='amsg'+(on?' on':'')+(A.msgBig?' huge':'');
   if(ms){if(on&&ms.textContent!==A.msg)ms.textContent=A.msg;if(ms.className!==cn)ms.className=cn}
 }
+/* Газон, разметка и ворота. V — что сейчас на экране (для натянутой сетки), null — спокойное поле */
+function drawPitch(ctx,W,Hh,vert,ox,oy,s,z,V){
+  var A=ANIM,lw=Math.sqrt(z);
+  ctx.fillStyle='#1c5f30';ctx.fillRect(0,0,W,Hh);
+  ctx.save();ctx.translate(ox,oy);if(vert)ctx.rotate(-Math.PI/2);
+  ctx.fillStyle='#2b8746';ctx.fillRect(0,0,PL*s,PW*s);
+  ctx.fillStyle='rgba(255,255,255,.055)';for(var i=0;i<14;i+=2)ctx.fillRect(PL*i/14*s,0,PL/14*s,PW*s);
+  ctx.strokeStyle='rgba(255,255,255,.82)';ctx.lineWidth=1.6*lw;
+  ctx.strokeRect(0,0,PL*s,PW*s);
+  ctx.beginPath();ctx.moveTo(PL/2*s,0);ctx.lineTo(PL/2*s,PW*s);ctx.moveTo((PL/2+9.15)*s,PW/2*s);ctx.arc(PL/2*s,PW/2*s,9.15*s,0,7);ctx.stroke();
+  [0,1].forEach(function(r){
+    var g=r?PL:0,d=r?-1:1,a=Math.acos((BOX-SPOT)/9.15);
+    ctx.strokeRect(Math.min(g,g+d*BOX)*s,(PW/2-20.16)*s,BOX*s,40.32*s);ctx.strokeRect(Math.min(g,g+d*5.5)*s,(PW/2-9.16)*s,5.5*s,18.32*s);
+    ctx.beginPath();ctx.arc((g+d*SPOT)*s,PW/2*s,9.15*s,r?Math.PI-a:-a,r?Math.PI+a:a);ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.arc((g+d*SPOT)*s,PW/2*s,1.6*lw,0,7);ctx.fill();
+    // ворота с сеткой
+    var dep=2.3+(V&&(A.net||A.rep)&&Math.abs(V.ball.x-g)<4?.5:0),x0=Math.min(g,g-d*dep)*s,gw=dep*s,y0=(PW/2-3.66)*s,gh=7.32*s;
+    ctx.fillStyle='rgba(255,255,255,.16)';ctx.fillRect(x0,y0,gw,gh);ctx.lineWidth=.6;ctx.strokeStyle='rgba(255,255,255,.4)';ctx.beginPath();
+    for(var k=1;k<7;k++){ctx.moveTo(x0,y0+gh*k/7);ctx.lineTo(x0+gw,y0+gh*k/7)}for(k=1;k<3;k++){ctx.moveTo(x0+gw*k/3,y0);ctx.lineTo(x0+gw*k/3,y0+gh)}ctx.stroke();
+    ctx.strokeStyle='#fff';ctx.lineWidth=2.4*lw;ctx.strokeRect(x0,y0,gw,gh);ctx.strokeStyle='rgba(255,255,255,.82)';ctx.lineWidth=1.6*lw;
+  });
+  ctx.restore();
+  var vg=ctx.createRadialGradient(W/2,Hh/2,Math.min(W,Hh)*.3,W/2,Hh/2,Math.max(W,Hh)*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.32)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,Hh);
+}
+/* Фишка: лицо футболиста в круге цвета команды. Рисуется один раз и копируется. У вратаря двойное кольцо с белым */
+function pinSprite(A,p){
+  var im=A.im[p.id],ok=!!(im&&im.complete&&im.naturalWidth)&&!p.sub,k=p.id+(p.sub?'s':ok?'f':'');
+  if(A.spr[k])return A.spr[k];
+  var N=112,R=N/2,cv=document.createElement('canvas'),x=cv.getContext('2d'),cl=col(p.t),g;cv.width=cv.height=N;
+  x.beginPath();x.arc(R,R,R-1,0,7);x.fillStyle='#0a0f2e';x.fill();
+  x.beginPath();x.arc(R,R,R-3,0,7);x.fillStyle=cl;x.fill();
+  if(p.gk){x.beginPath();x.arc(R,R,R-9,0,7);x.fillStyle='#ffffff';x.fill()}
+  var r=R-(p.gk?15:12);
+  x.save();x.beginPath();x.arc(R,R,r,0,7);x.clip();
+  x.fillStyle=p.sub?'#8b8fa3':p.gk?'#dfe4f5':cl;x.fillRect(0,0,N,N);
+  if(!p.gk&&!p.sub){g=x.createLinearGradient(0,0,0,N);g.addColorStop(0,'rgba(255,255,255,.34)');g.addColorStop(1,'rgba(0,0,0,.3)');x.fillStyle=g;x.fillRect(0,0,N,N)}
+  if(ok){var fw=r*2.3,fh=fw*im.naturalHeight/im.naturalWidth;x.drawImage(im,R-fw/2,R-r*.98,fw,fh)}
+  x.restore();
+  A.spr[k]=cv;return cv;
+}
 /* Табло серии: зелёный кружок — забил, красный — нет */
-function drawPk(ctx,W){
+function drawPk(ctx,W,H,vert){
   var A=ANIM,m=A.m,r=W>560?6:4.6,st=r*2+4,rows=[[],[]];A.so.res.forEach(function(x){rows[x[0]].push(x[1])});
-  var n=Math.max(5,rows[0].length,rows[1].length),show=Math.min(n,8),w=show*st+30,h=st*2+10,x0=Math.round(W*.29),y0=8;
+  var n=Math.max(5,rows[0].length,rows[1].length),show=Math.min(n,8),w=show*st+30,h=st*2+10,x0=vert?10:Math.round(W*.29),y0=vert?Math.round(H*.48):8;
   ctx.fillStyle='rgba(7,10,31,.78)';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x0,y0,w,h,8);else ctx.rect(x0,y0,w,h);ctx.fill();
   [m.h,m.a].forEach(function(t,s){
     var y=y0+5+st*(s+.5),l=rows[s].slice(-show);ctx.fillStyle=col(t);ctx.fillRect(x0+5,y-r,3,r*2);
@@ -2217,24 +2444,35 @@ function drawPk(ctx,W){
     for(var i=0;i<show;i++){var x=x0+30+st*i+r-2;ctx.beginPath();ctx.arc(x,y,r-.5,0,7);if(i<l.length){ctx.fillStyle=l[i]?'#4ade80':'#ff5d5d';ctx.fill()}else{ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1;ctx.stroke()}}
   });
 }
-/* Поле остаётся на экране и после матча: с итоговым счётом и кнопкой следующего. Так страница не подскакивает между матчами */
+/* Экран матча поверх страницы: табло, поле, строка комментатора, лента, кнопки. После матча там же итог с таблицей
+   и кнопкой следующего матча. Живёт в #liveHost, вне страницы турнира, поэтому страница под ним не прыгает. */
 var ENDED=null;
-function endedNow(){var sim=S&&S['sim'+S.simTab];return !ANIM&&ENDED&&sim&&ENDED.sim===sim&&ENDED.idx===sim.shown-1&&sim.shown<sim.matches.length?ENDED:null}
+function endedNow(){var sim=S&&S['sim'+S.simTab];return !ANIM&&ENDED&&sim&&ENDED.sim===sim&&ENDED.idx===sim.shown-1?ENDED:null}
 function animHTML(){
   var E=endedNow(), A=ANIM||E;if(!A)return '';
-  var m=A.m, dec=decisiveIx(A.sim), fin=A.idx===dec, btn;
-  if(E)btn='<div class="simctl">'+ctlHTML(A.sim)+'</div>';
-  else btn='<div class="abtns"><button class="ghost" type="button" data-a="animSpd" aria-pressed="'+(A.spd===2)+'">'+(A.spd===2?'Скорость ×2':'Скорость ×1')+'</button><button class="ghost" type="button" data-a="animSkip">Пропустить '+(fin?decName(A.sim):'матч')+' ⏭</button>'+
-    (A.idx<dec?'<button class="ghost" type="button" data-a="simAll">'+skipName(A.sim)+' ⏭</button>':'')+'</div>';
-  return '<div class="animbox"><div class="asb">'+teamTag(m.h)+'<div><b id="animScore">'+(E?m.gh+' : '+m.ga:A.gh+' : '+A.ga)+'</b><small id="animMin">'+(E?'матч окончен':Math.floor(animMinute())+"'")+'</small></div>'+teamTag(m.a)+'</div>'+
-    '<div id="animHost"></div><div class="amsg'+(E?' on':'')+'" id="animMsg" aria-live="off">'+(E?(m.pen?'По пенальти '+m.pen[0]+':'+m.pen[1]+', победа: '+esc(S.names[winnerOf(m)]):winnerOf(m)<0?'Ничья':'Победа: '+esc(S.names[winnerOf(m)])):'')+'</div>'+btn+'</div>';
+  var m=A.m, dec=decisiveIx(A.sim), fin=A.idx===dec, w=E?throughOf(m):-1, leg2=m.adv!==undefined, sb='<div class="asb">'+teamTag(m.h)+'<div><b id="animScore">'+(E?m.gh+' : '+m.ga:A.gh+' : '+A.ga)+'</b><small id="animMin">'+(E?'матч окончен':Math.floor(animMinute())+"'")+'</small></div>'+teamTag(m.a)+'</div>';
+  if(E)return '<div class="animbox live end" data-key="end" role="dialog" aria-modal="true" aria-label="Итог матча">'+sb+
+    '<div class="lscroll"><div class="lres'+(w>=0&&S.names[w].length>9?' long':'')+'" style="--c:'+(w<0?'#98a3d8':col(w))+'">'+(w<0?'Ничья':(leg2?'Дальше: ':'Победа: ')+'<span>'+esc(S.names[w])+'</span>')+(leg2||m.pen||m.et?'<small>'+(leg2?'по сумме двух матчей '+m.agg[0]+':'+m.agg[1]+(m.pen?', пенальти '+m.pen[0]+':'+m.pen[1]:''):m.pen?'по пенальти '+m.pen[0]+':'+m.pen[1]:w<0?'после дополнительного времени':'в дополнительное время')+'</small>':'')+'</div>'+
+    '<div class="lfeed all">'+(feedHTML(E.feed)||'<p class="note">Без голов и происшествий.</p>')+'</div>'+standHTML(A.sim,A.sim.shown)+'</div>'+
+    '<div class="simctl">'+(A.sim.shown<A.sim.matches.length?ctlHTML(A.sim)+'<button class="ghost lclose" type="button" data-a="liveClose">Вернуться к турниру</button>':'<button class="big amber lclose" type="button" data-a="liveClose">🏆 К чемпиону</button>')+'</div></div>';
+  return '<div class="animbox live" data-key="play" role="dialog" aria-modal="true" aria-label="Матч">'+sb+
+    '<div class="lmain"><div id="animHost" data-a="liveTap"></div><div class="lside"><div class="amsg" id="animMsg" aria-live="off"></div><div class="lfeed" id="liveFeed">'+feedHTML(liveItems(A))+'</div></div></div>'+
+    '<div class="abtns"><button class="ghost spd" type="button" data-a="animSpd" aria-label="Скорость" aria-pressed="'+(A.spd===2)+'">'+(A.spd===2?'×2':'×1')+'</button><button class="ghost" type="button" data-a="animSkip">Пропустить '+(fin?decName(A.sim):'матч')+' ⏭</button>'+
+    (A.idx<dec?'<button class="ghost" type="button" data-a="simAll">'+skipName(A.sim)+'\u00a0⏭</button>':'')+'</div></div>';
 }
-function mountAnim(){var h=document.getElementById('animHost'),A=ANIM||endedNow();if(A&&h&&A.cv.parentNode!==h){h.textContent='';h.appendChild(A.cv);if(ANIM)animDraw()}}
-function finishAnim(){
-  if(!ANIM||!S){ANIM=null;return}var sim=ANIM.sim,live=ANIM.live;ENDED=ANIM.ctx?{sim:sim,idx:ANIM.idx,m:ANIM.m,cv:ANIM.cv}:null;ANIM.done=true;ANIM=null;
+function renderLive(){
+  var h=$('#liveHost'),x=S&&view!=='lb'&&S.stage==='sim'?animHTML():'';if(!h)return;
+  put(h,x);document.body.classList.toggle('live-open',!!x);
+  var a=document.getElementById('animHost'),A=ANIM;if(A&&a&&A.cv.parentNode!==a){a.textContent='';a.appendChild(A.cv);animDraw()}
+}
+function finishAnim(skip){
+  if(!ANIM||!S){ANIM=null;return}var sim=ANIM.sim,live=ANIM.live;ENDED=ANIM.ctx?{sim:sim,idx:ANIM.idx,m:ANIM.m,feed:ANIM.feed}:null;ANIM.done=true;
+  [ANIM.cv,ANIM.pcv].forEach(function(c){if(c)c.width=c.height=0}); // Safari сам отдаёт память холстов поздно
+  ANIM=null;
   if(typeof sndStop==='function'){sndStop(SND.goalH,700);SND.goalH=null} // трибуны не шумят после конца матча
   if(live&&Date.now()-live>2500&&typeof snd==='function')snd('whistle_end'); // при быстром пропуске два свистка подряд не нужны
   if(sim.shown<sim.matches.length)sim.shown++;
+  clickLock=Math.max(clickLock,Date.now()+(skip?450:700)); // на месте «Пропустить матч» появляются другие кнопки: палец, который уже летит, не должен в них попасть
   save();recordSim(S.simTab);render();
 }
 
@@ -2450,6 +2688,48 @@ function cerSteps(sim){
   st.push({ic:'🏆',t:'Чемпион',champ:aw.ch});
   return {st:st,hn:hn};
 }
+/* Чемпион в церемонии: кубок, состав на поле с лицами и голами, счёт и тренер */
+function cupSVG(c){
+  return '<svg class="cup" viewBox="0 0 120 112" aria-hidden="true"><defs><linearGradient id="cupg" x1="0" x2="1"><stop offset="0" stop-color="#b8790f"/><stop offset=".3" stop-color="#ffe9a3"/><stop offset=".55" stop-color="#f5b93a"/><stop offset="1" stop-color="#9a5f08"/></linearGradient></defs>'+
+    '<path d="M32 18 C8 14 8 48 40 54 M88 18 C112 14 112 48 80 54" fill="none" stroke="url(#cupg)" stroke-width="7" stroke-linecap="round"/>'+
+    '<path d="M28 8 H92 C92 44 82 66 60 68 C38 66 28 44 28 8Z" fill="url(#cupg)" stroke="#7a4a05" stroke-width="1.5"/><ellipse cx="60" cy="8" rx="32" ry="5" fill="#fff0bd" stroke="#7a4a05" stroke-width="1.5"/>'+
+    '<path d="M54 67 H66 L69 84 H51Z" fill="url(#cupg)"/><rect x="42" y="83" width="36" height="8" rx="3" fill="url(#cupg)"/><rect x="36" y="91" width="48" height="16" rx="4" fill="#171b3d" stroke="'+c+'" stroke-width="2"/>'+
+    '<path d="M60 24 L64 34 L75 34.6 L66.5 41.5 L69.4 52 L60 46 L50.6 52 L53.5 41.5 L45 34.6 L56 34Z" fill="#fff6d6" opacity=".9"/></svg>';
+}
+function champSquadHTML(sim,t,aw){
+  var lay=shareLayout(sim,t),dmin=1e9,dmax=-1e9,cap=sim.teams[t].cap,cid=coachOf(t);
+  lay.forEach(function(p){if(p.d!==undefined){dmin=Math.min(dmin,p.d);dmax=Math.max(dmax,p.d)}});
+  // соседи в одной линии стоят тесно: каждого второго чуть ниже, чтобы фамилии не слипались
+  if(lay.length>8)lay.filter(function(p){return !p.gk}).sort(function(a,b){return (b.d-a.d)||(a.x-b.x)}).forEach(function(p,i,L){var q=L[i-1];if(q&&Math.abs(q.d-p.d)<.03&&p.x-q.x<.24&&!q.dy)p.dy=6});
+  return '<div class="chline">'+esc(shareFinalLine(sim))+'</div><div class="chpitch'+(lay.length>8?' n11':'')+'" style="--c:'+col(t)+'">'+lay.map(function(p){
+    var y=p.gk?88:p.d!==undefined?10+(dmax-p.d)/((dmax-dmin)||1)*57:11+p.row*25.5, fi=faceOf(p.id), g=aw.G[p.id]||0;y+=p.dy||0;
+    return '<div class="chp" style="left:'+(p.x*100).toFixed(1)+'%;top:'+y.toFixed(1)+'%"><span>'+(fi>=0?'<img src="'+FACES[fi][2]+'" alt="">':'')+'</span>'+(g?'<i>⚽'+(g>1?g:'')+'</i>':'')+'<b>'+esc(PLAYERS[p.id].n.split(' ').slice(-1)[0])+(p.id===cap?' (К)':'')+'</b></div>'}).join('')+'</div>'+
+    (cid!==null?'<div class="chcoach">Тренер: <b>'+esc(COACHES[cid][0])+'</b></div>':'');
+}
+/* Салют на церемонии: несколько залпов в цвет чемпиона поверх шторки */
+function fireworks(c){
+  if(fxReduced()||!document.body)return;
+  var cv=document.createElement('canvas'),ctx=null;cv.className='confetti';try{ctx=cv.getContext?cv.getContext('2d'):null}catch(e){}
+  if(!ctx)return;
+  var old=document.querySelectorAll('canvas.confetti');for(var o=0;o<old.length;o++)old[o].parentNode.removeChild(old[o]);
+  document.body.appendChild(cv);
+  var W=window.innerWidth||360,H=window.innerHeight||640,dpr=Math.min(2,window.devicePixelRatio||1),P=[],el=0,last=0,shot=0,cols=[c,'#ffd166','#ffffff','#ff9f43',c];
+  cv.width=W*dpr;cv.height=H*dpr;
+  function burst(){
+    var x=W*(.15+Math.random()*.7),y=H*(.1+Math.random()*.32),cl=cols[shot%cols.length];
+    for(var i=0;i<54;i++){var a=i/54*6.283,v=(70+Math.random()*150)*Math.min(1.25,W/390);P.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,k:.65+Math.random()*.5,c:i%4?cl:'#ffffff'})}
+    shot++;
+  }
+  requestAnimationFrame(function tick(ts){
+    if(!cv.parentNode)return;
+    if(!sheet||sheet.type!=='cer'||el>5.2){cv.parentNode.removeChild(cv);return} // церемонию закрыли или салют кончился
+    var dt=Math.max(0,Math.min(.05,(ts-(last||ts))/1000));last=ts;el+=dt;
+    if(shot<9&&el>shot*.42)burst();
+    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+    P=P.filter(function(q){q.l-=dt*q.k;var d=Math.exp(-dt*1.9);q.vx*=d;q.vy=q.vy*d+90*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.l<=0)return false;ctx.globalAlpha=Math.min(1,q.l*1.4);ctx.fillStyle=q.c;ctx.beginPath();ctx.arc(q.x,q.y,2.3,0,7);ctx.fill();return true});
+    requestAnimationFrame(tick);
+  });
+}
 function cerHTML(){
   var sim=S['sim'+sheet.mode];if(!sim)return '';
   var C=cerSteps(sim), i=Math.min(sheet.i,C.st.length-1), s=C.st[i], aw=C.hn.aw, body='';
@@ -2458,7 +2738,7 @@ function cerHTML(){
       return '<div class="totr">'+s.tot.filter(function(id){return PLAYERS[id].pos===pos}).map(function(id){var t=aw.teamOf[id],g=aw.G[id]||0,a=aw.A[id]||0;
         return '<div class="totc" style="--c:'+col(t)+'"><b>'+esc(PLAYERS[id].n.split(' ').slice(-1)[0])+'</b><span>'+esc(S.names[t])+(g||a?' · '+g+'+'+a:'')+'</span></div>'}).join('')+'</div>'}).join('')+'</div><p class="note">Под фамилией хозяин футболиста и его голы с передачами.</p>';
   }else if(s.champ!==undefined){
-    body='<div class="champ cerch" style="--c:'+col(s.champ)+'"><small>Победитель турнира</small><div>'+esc(S.names[s.champ])+'</div></div>'+
+    body=champSquadHTML(sim,s.champ,aw)+
       '<p><button class="big amber" type="button" data-a="shareOpen">📸 Картинка итогов</button></p>';
   }else{
     var p=PLAYERS[s.pid], t=aw.teamOf[s.pid];
@@ -2467,7 +2747,7 @@ function cerHTML(){
   var last=i===C.st.length-1, fresh=cerShown!==i;cerShown=i;
   return '<div class="sheetbg cerbg" data-a="closeSheet"><div class="sheet cer" role="dialog" aria-modal="true" data-stop="1">'+
     '<div class="cerdots">'+C.st.map(function(_,j){return '<i class="'+(j===i?'on':j<i?'done':'')+'"></i>'}).join('')+'</div>'+
-    '<div class="cerbody'+(fresh?' in':'')+'" data-k="'+i+'"><div class="ceric">'+s.ic+'</div><h2>'+s.t+'</h2>'+body+'</div>'+
+    '<div class="cerbody'+(fresh?' in':'')+'" data-k="'+i+'">'+(s.champ!==undefined?cupSVG(col(s.champ))+'<h2 class="chname">'+esc(S.names[s.champ])+'</h2>':'<div class="ceric">'+s.ic+'</div><h2>'+s.t+'</h2>')+body+'</div>'+
     '<p class="cerbtn"><button class="ghost" type="button" data-a="cerPrev"'+(i>0?'':' disabled')+'>← Назад</button>'+(last?'<button class="big" type="button" data-a="closeSheet">Готово</button>':'<button class="big amber" type="button" data-a="cerNext">Дальше</button>')+'<button class="ghost" type="button" data-a="closeSheet"'+(last?' disabled style="visibility:hidden"':'')+'>Пропустить</button></p></div></div>';
 }
 
@@ -2611,6 +2891,39 @@ function shareHTML(){
   return '<div class="sheetbg" data-a="closeSheet"><div class="sheet sharesheet" role="dialog" aria-modal="true" data-stop="1"><h2>Картинка итогов</h2>'+b+'<p><button class="ghost" type="button" data-a="closeSheet">Закрыть</button></p></div></div>';
 }
 
+/* ===== ЭКРАН НЕ ГАСНЕТ =====
+   Пока идёт партия, телефон не засыпает: торг устный, экрана подолгу не касаются. Если 10 минут никто не нажимал
+   и матч не идёт, запрет снимается, чтобы забытая игра не посадила батарею. Старые айфоны этого не умеют, тогда всё как раньше. */
+var WAKE={l:null,busy:false,t:0};
+function wakeSync(){
+  if(!navigator.wakeLock||!navigator.wakeLock.request)return;
+  var want=!!S&&view==='game'&&document.visibilityState==='visible'&&(!!ANIM||Date.now()-WAKE.t<6e5);
+  if(want&&!WAKE.l&&!WAKE.busy){
+    WAKE.busy=true;
+    try{navigator.wakeLock.request('screen').then(function(l){WAKE.busy=false;WAKE.l=l;l.addEventListener('release',function(){if(WAKE.l===l)WAKE.l=null})},function(){WAKE.busy=false})}catch(e){WAKE.busy=false}
+  }else if(!want&&WAKE.l){var l=WAKE.l;WAKE.l=null;try{l.release().catch(function(){})}catch(e){}}
+}
+if(navigator.wakeLock){
+  document.addEventListener('click',function(){WAKE.t=Date.now();setTimeout(wakeSync,0)});
+  document.addEventListener('visibilitychange',wakeSync);
+  setInterval(wakeSync,30000);
+}
+/* ===== ПРАВИЛА ===== */
+var HELP_BTN='<button class="ghost helpb" type="button" data-a="rules" aria-label="Правила игры">?</button>';
+function rulesHTML(){
+  var R=[['Драфт','Каждый выбирает схему: вратарь и 7 полевых. На аукционе собирает семерых, восьмой приходит случайно на пустое место. Цена от 1 койна, забирает тот, кто дал больше. Кончились койны, футболисты достаются бесплатно.'],
+    ['Редкость','Легенда, супер, хороший, средний, плохой. У каждой своя карточка и анимация.'],
+    ['Мистери боксы','Кто внутри, узнаете после драфта. Боксы, которые никто не взял, тоже открываются.'],
+    ['Прокачка','Остаток койнов идёт футболистам: 1 койн = +1 к рейтингу. Можно делить между своими.'],
+    ['11×11','Сначала схема, потом три случайных футболиста на её пустые места.'],
+    ['Турнир 8×8','Двое играют серию до 2 побед. Трое и четверо играют лигу в два круга, от пяти игроков лига в один круг. При равенстве очков решает разница мячей, затем забитые.'],
+    ['Турнир 11×11','Двое играют серию до 3 побед. Трое и четверо играют лигу и финал двух лучших. От пяти игроков плей-офф: пары из двух матчей, кому не хватило соперника, проходит дальше без игры. Финал из одного матча. При ничьей дополнительное время и пенальти. Есть преимущество своего поля.'],
+    ['Кто победит','Считаются рейтинги футболистов, тренер, капитан, прокачка и связки по клубам. Остальное удача: счёт никто не подкручивает.'],
+    ['Карточки и травмы','Если они включены в настройках. У каждого свой риск вылета за матч, от 0,1% до 10%, по его реальной карьере. Вылетевший уходит до конца матча, команда доигрывает в меньшинстве. На следующий матч он возвращается.'],
+    ['Рейтинг','Чемпион попадает в рейтинг драфтеров, футболисты в таблицу лучших.']];
+  return '<div class="sheetbg" data-a="closeSheet"><div class="sheet rules" role="dialog" aria-modal="true" data-stop="1"><h2>Правила</h2>'+R.map(function(x){return '<h3>'+x[0]+'</h3><p>'+x[1]+'</p>'}).join('')+'<p><button class="big" type="button" data-a="closeSheet">Понятно</button></p></div></div>';
+}
+
 /* ===== ОТРИСОВКА ===== */
 var PS1={V:'В',D:'З',M:'П',F:'Н'}, lbTab='dr', fbSort='G', fbAll=false, strOpen=null, clickLock=0, justFlip=-1, justRound=-1, justCoach=-1, lastKey=null, justDone=false, forceTop=false;
 /* Обновление страницы без пересборки: меняются только узлы, которые стали другими. Картинки не мигают, анимации не
@@ -2677,7 +2990,7 @@ function renderSetup(){
   var chips=kn.length?'<div class="row-label">Игроки из рейтинга</div><div class="chips">'+kn.map(function(n){return '<button type="button" class="chip2" data-a="useName" data-v="'+esc(n)+'">'+esc(n)+'</button>'}).join('')+'</div><p class="note">Нажмите на имя, оно встанет в поле, где сейчас курсор.</p>':'';
   var fmtNote=s.n===2?'Двое играют серию: 8×8 до 2 побед, 11×11 до 3 побед. Каждый матч до победителя.':s.n<=4?'8×8: лига в два круга. 11×11: лига дома и в гостях и финал двух лучших.':'8×8: лига в один круг. 11×11: плей-офф Лиги чемпионов на выбывание и финал.';
   put($('#stage'),'<div class="panel">'+H('Новая игра','xl')+
-  '<p class="note">Каждый выбирает схему на 8 футболистов (вратарь и 7 полевых). На аукционе собирает 7 по схеме, восьмой приходит случайно на пустое место. Стартовая цена 1 койн, забирает тот, кто дал больше. У кого койны кончились, получает футболистов бесплатно. Остаток койнов в конце идёт на прокачку: 1 койн = +1 к рейтингу, койны можно делить между своими футболистами.</p>'+
+  '<div class="brief"><p class="note">Соберите восьмёрку на аукционе и выиграйте турнир.</p>'+HELP_BTN+'</div>'+
   (TEST?'<p class="perr">🧪 В тестовой версии шаги сверху нажимаются: можно сразу перейти на любой этап, всё до него заполнится случайно.</p>':'')+
   '<div class="row-label">Тема драфта · '+THEMES.length+'</div>'+
   '<div class="themesel"><button type="button" class="themecur" data-a="themeOpen"><span class="ti">'+th.ic+'</span><span><b>'+esc(th.nm)+'</b><span class="note">'+esc(th.ds)+' · '+th.ids.length+' игроков</span></span><span class="note">сменить ▾</span></button><button type="button" class="ghost" data-a="themeRandom">🎲 Случайная</button></div>'+
@@ -2687,7 +3000,7 @@ function renderSetup(){
   '<div class="row-label">Игроки и схемы <button type="button" class="ghost sm" data-a="reColor">🎨 другие цвета</button></div><div class="tsgrid">'+names.join('')+'</div>'+chips+
   '<div class="row-label">Койнов у каждого</div><div class="seg">'+[20,30,40,50].map(function(n){return '<button type="button" class="'+(s.coins===n?'on':'')+'" data-a="setC" data-v="'+n+'">'+n+'</button>'}).join('')+'</div>'+
   '<div class="row-label">Мистери боксов</div><div class="seg">'+[3,4,5,6].map(function(n){return '<button type="button" class="'+(s.boxes===n?'on':'')+'" data-a="setB" data-v="'+n+'">'+n+'</button>'}).join('')+'</div>'+
-  '<div class="row-label">Карточки и травмы</div><div class="seg"><button type="button" class="'+(s.inc?'on':'')+'" data-a="setInc" data-v="1">Включены</button><button type="button" class="'+(s.inc?'':'on')+'" data-a="setInc" data-v="0">Выключены</button></div><p class="note">У каждого футболиста свой риск вылета за матч: от 0,1% до 10%, по его реальной карьере (удаления и травмы). Риск виден при покупке. Вылетевший уходит до конца матча, команда доигрывает в меньшинстве. На следующие матчи не переносится.</p>'+
+  '<div class="row-label">Карточки и травмы</div><div class="seg"><button type="button" class="'+(s.inc?'on':'')+'" data-a="setInc" data-v="1">Включены</button><button type="button" class="'+(s.inc?'':'on')+'" data-a="setInc" data-v="0">Выключены</button></div><p class="note">У каждого свой риск вылета за матч, он виден при покупке.</p>'+
   '<div class="startbar">'+(s.err?'<p class="perr">'+esc(s.err)+'</p>':'')+'<button class="big amber" type="button" data-a="start">Начать драфт</button></div></div>'+
   '<datalist id="known">'+kn.map(function(n){return '<option value="'+esc(n)+'">'}).join('')+'</datalist>');
 }
@@ -2745,7 +3058,7 @@ function openCard(p,t,sub,extra){
 }
 function renderBoxes(){
   var left=S.boxes.filter(function(b){return !b.open}).length;
-  var html='<div class="panel">'+H('Мистери боксы')+'<p class="note">Открывайте по одному. Боксы, которые никто не взял, тоже открываются. У каждой редкости своя анимация и свой дизайн карточки: золотая, голографическая, блестящая и обычная.</p>'+'<p><button class="ghost" type="button" data-a="boxAll"'+(left>1?'':' disabled')+'>'+(left?'Открыть все подряд':'Все открыты')+'</button></p>'+'</div><div class="grid2" style="margin-top:12px">';
+  var html='<div class="panel">'+H('Мистери боксы')+'<p class="note">Открывайте по одному. Боксы, которые никто не взял, тоже открываются.</p>'+'<p><button class="ghost" type="button" data-a="boxAll"'+(left>1?'':' disabled')+'>'+(left?'Открыть все подряд':'Все открыты')+'</button></p>'+'</div><div class="grid2" style="margin-top:12px">';
   S.boxes.forEach(function(b,i){
     var who=boxOwner(i);
     var lbl=who>=0?'взял: '+esc(S.names[who]):'никто не взял', stl=who>=0?' style="border-color:'+col(who)+'"':'';
@@ -2902,7 +3215,15 @@ function ctlHTML(sim){
   var shown=sim.shown, total=sim.matches.length, fmt=simFmt(sim), dec=decisiveIx(sim), atDec=shown===dec, ko=fmt==='ucl'||fmt==='ko';
   return atDec?'<p class="decn">'+(ko?'🏆 Финал: ':'🏆 Решающий матч: ')+teamTag(sim.matches[shown].h)+' — '+teamTag(sim.matches[shown].a)+'</p><button class="big amber" type="button" data-a="simNext">▶ Смотреть '+decName(sim)+'</button> <button class="ghost" type="button" data-a="'+(shown===total-1?'simEnd':'simDec')+'">Пропустить '+decName(sim)+' ⏭</button>':
     shown>dec?'<span class="note">Первое место уже решено, осталось доиграть.</span><button class="big" type="button" data-a="simNext">▶ Сыграть матч '+(shown+1)+' из '+total+'</button> <button class="ghost" type="button" data-a="simEnd">Показать остальные ⏭</button>':
-    '<button class="big" type="button" data-a="simNext">▶ '+(sim.matches[shown].rd?'Сыграть: '+mLabel(sim.matches[shown]):'Сыграть матч '+(shown+1)+(fmt==='series'?'':' из '+total))+'</button> <button class="ghost" type="button" data-a="simAll">'+skipName(sim)+' ⏭</button>';
+    '<button class="big" type="button" data-a="simNext">▶ '+(sim.matches[shown].rd?'Сыграть: '+mLabel(sim.matches[shown]):'Сыграть матч '+(shown+1)+(fmt==='series'?'':' из '+total))+'</button> <button class="ghost" type="button" data-a="simAll">'+skipName(sim)+'\u00a0⏭</button>';
+}
+/* Таблица лиги, счёт серии или сетка плей-офф после shown матчей */
+function standHTML(sim,shown){
+  var fmt=simFmt(sim);
+  if(fmt==='series')return '<div class="row-label">Серия</div>'+seriesHTML(sim,shown);
+  if(fmt==='ko')return '<div class="row-label">Сетка плей-офф</div>'+bracketHTML(sim,shown);
+  var lg=sim.matches.filter(function(m){return !m.fin}).length;
+  return '<div class="row-label">Таблица'+(shown<lg?' · после '+shown+' из '+lg+' матчей':'')+'</div>'+tableHTML(sim,Math.min(shown,lg));
 }
 function renderSim(){
   var tab=S.simTab||8, sim=tab===11?S.sim11:S.sim8, f8=S.sim8?simFmt(S.sim8):fmtOf(8), f11=S.sim11?simFmt(S.sim11):fmtOf(11), fmt=tab===11?f11:f8;
@@ -2928,23 +3249,19 @@ function renderSim(){
   }
   if(!sim){
     if(tab===11)h+=f11HTML();
-    var intro=fmt==='series'?'Серия до '+(tab===11?3:2)+' побед. Каждый матч играется до победителя: при ничьей дополнительное время, потом пенальти.'+(tab===11?' Хозяин поля чередуется.':''):
-      fmt==='ko'?'Плей-офф Лиги чемпионов: жеребьёвка, пары из двух матчей дома и в гостях, по сумме проходит один. Кому не хватило соперника, проходит четвертьфинал без игры. Финал из одного матча, при ничьей дополнительное время и пенальти.':
-      fmt==='ucl'?'Лига дома и в гостях, затем финал двух лучших. Есть преимущество своего поля, ничья в финале решается в дополнительное время и серией пенальти.':
-      (S.n>=5?'Каждый играет с каждым один раз':'Каждый играет с каждым дважды')+', победа 3 очка, ничья 1. При равенстве очков решает разница мячей, затем забитые.';
-    h+='<p class="note" style="margin-top:12px">'+intro+' Результат считается в момент нажатия: учтены рейтинги футболистов, тренер, капитан, прокачка и связки'+(S.inc!==false?', изредка случаются карточки и травмы':'')+'. Чемпион попадёт в рейтинг драфтеров, а футболисты в таблицу лучших.</p>'+
+    var intro=fmt==='series'?'Серия до '+(tab===11?3:2)+' побед. Ничьих нет: дополнительное время, потом пенальти.':
+      fmt==='ko'?'Плей-офф: пары из двух матчей, дальше проходит один. Финал из одного матча.':
+      fmt==='ucl'?'Лига дома и в гостях, затем финал двух лучших.':
+      (S.n>=5?'Каждый играет с каждым один раз':'Каждый играет с каждым дважды')+'. Победа 3 очка, ничья 1.';
+    h+='<div class="brief"><p class="note">'+intro+'</p>'+HELP_BTN+'</div>'+
       '<p><button class="big amber kick" type="button" data-a="simRun">⚽ Запустить симуляцию '+(tab===11?'11×11':'8×8')+'</button></p></div>';
     put($('#stage'),h);return;
   }
   var total=sim.matches.length, shown=sim.shown, done=shown>=total;
   h+='<div class="simctl">'+(done?'<span class="note">Все матчи сыграны</span>':ANIM?'<span class="note">Идёт: '+mLabel(ANIM.m)+'</span>':endedNow()?'<span class="note">Сыграно матчей: '+shown+' из '+total+'</span>':ctlHTML(sim))+'</div></div>';
-  h+=animHTML();
   if(done)h+=champHTML(sim);
   h+=strengthHTML(sim);
-  var tblH;
-  if(fmt==='series')tblH='<div class="row-label">Серия</div>'+seriesHTML(sim,shown);
-  else if(fmt==='ko')tblH='<div class="row-label">Сетка плей-офф</div>'+bracketHTML(sim,shown);
-  else{var lg=sim.matches.filter(function(m){return !m.fin}).length;tblH='<div class="row-label">Таблица'+(shown<lg?' · после '+shown+' из '+lg+' матчей':'')+'</div>'+tableHTML(sim,Math.min(shown,lg))}
+  var tblH=standHTML(sim,shown);
   var ms=sim.matches.slice(0,shown).map(function(m,i){return {m:m,i:i}});
   if(!done)ms.reverse();
   var msH=ms.length?'<div class="row-label">Матчи</div>'+ms.map(function(x){return matchHTML(x.m,x.i===shown-1&&!done)}).join(''):'';
@@ -2954,7 +3271,7 @@ function renderSim(){
     h+='<div class="row-label">Поделиться</div><textarea class="out" id="out" readonly>'+esc(summaryText(sim))+'</textarea><p><button class="big" type="button" data-a="copy">Скопировать итоги</button> <span class="note" id="copied"></span></p>';
     h+='<p><button class="ghost" type="button" data-a="'+(simAsk?'simAgainDo':'simAgainAsk')+'">'+(simAsk?'Точно пересыграть? Результат и запись в рейтинге '+(tab===11?'удалятся, можно будет сменить схемы':'заменятся'):'Пересыграть турнир')+'</button></p>';
   }
-  put($('#stage'),h);mountAnim();
+  put($('#stage'),h);
 }
 function teamHTML(t){
   var nm=S.names[t], cards=teamCards(t), cap=S.captain[t], sl=slotsOf(t), cid=coachOf(t);
@@ -3007,6 +3324,7 @@ function sheetPut(host,html){
 function renderSheet(){
   var host=$('#sheetHost');
   if(sheet&&sheet.type==='news'){sheetPut(host,newsHTML());return}
+  if(sheet&&sheet.type==='rules'){sheetPut(host,rulesHTML());return}
   if(sheet&&sheet.type==='profile'){sheetPut(host,profileHTML());return}
   if(sheet&&sheet.type==='share'){sheetPut(host,S?shareHTML():'');return}
   if(sheet&&sheet.type==='cer'){sheetPut(host,S?cerHTML():'');return}
@@ -3086,10 +3404,10 @@ function render(){
 }
 function renderInner(){
   renderTop();if(TEST&&!document.getElementById('testbar')){var tb=document.createElement('div');tb.id='testbar';tb.textContent='🧪 ТЕСТОВАЯ ВЕРСИЯ · рейтинг не пишется в общую базу';document.body.insertBefore(tb,document.body.firstChild)}
-  if(view==='lb'){renderLB();renderRosters();renderHud();renderSheet();return}
-  if(!S){renderSetup();renderRosters();renderHud();renderSheet();return}
+  if(view==='lb'){renderLB();renderRosters();renderHud();renderLive();renderSheet();return}
+  if(!S){renderSetup();renderRosters();renderHud();renderLive();renderSheet();return}
   ({draft:renderDraft,coach:renderCoach,captain:renderCaptain,boxes:renderBoxes,bonus:renderBonus,boost:renderBoost,sim:renderSim})[S.stage]();
-  renderRosters();renderHud();renderSheet();
+  renderRosters();renderHud();renderLive();renderSheet();
   if(S&&S._fd){delete S._fd;save()}
 }
 
@@ -3161,7 +3479,7 @@ function act(a,d,el){
     case 'lbSeason':lbSeason=d.v==='cur'||d.v==='all'?d.v:+d.v;lbAsk=null;break;
     case 'sndToggle':sndToggle();break;
     case 'cerOpen':if(S&&S['sim'+S.simTab]){cerShown=-1;sheet={type:'cer',mode:S.simTab,i:0};snd('award')}break;
-    case 'cerNext':if(sheet&&sheet.type==='cer'){sheet.i++;var cs=cerSteps(S['sim'+sheet.mode]).st;sheet.i=Math.min(sheet.i,cs.length-1);var cst=cs[sheet.i];snd(cst.champ!==undefined?'win':cst.bad?'rev4':'award')}break;
+    case 'cerNext':if(sheet&&sheet.type==='cer'){sheet.i++;var cs=cerSteps(S['sim'+sheet.mode]).st;sheet.i=Math.min(sheet.i,cs.length-1);var cst=cs[sheet.i];snd(cst.champ!==undefined?'win':cst.bad?'rev4':'award');if(cst.champ!==undefined)fireworks(col(cst.champ))}break;
     case 'cerPrev':if(sheet&&sheet.type==='cer'&&sheet.i>0)sheet.i--;break;
     case 'shareOpen':if(S){var shm=sheet&&sheet.type==='cer'?sheet.mode:S.simTab;if(S['sim'+shm]){shareOpen(shm);return}}break;
     case 'shareDo':shareDo();return;
@@ -3205,8 +3523,11 @@ function act(a,d,el){
     case 'fxSkipAll':fxEnd();return;
     case 'simTab':if(ANIM)finishAnim();S.simTab=+d.v;save();break;
     case 'simRun':var k='sim'+S.simTab;if(!S[k]&&(S.simTab===8||big11Ready())){S[k]=runTournament(S.simTab);save()}break;
-    case 'simNext':var sm=S['sim'+S.simTab];if(sm&&sm.shown<sm.matches.length&&!ANIM){startAnim(sm.shown);return}break;
-    case 'animSkip':clickLock=Date.now()+450;finishAnim();return; // второе касание не должно попасть в кнопку следующего матча
+    case 'simNext':var sm=S['sim'+S.simTab];if(sm&&sm.shown<sm.matches.length&&!ANIM){clickLock=Date.now()+500;startAnim(sm.shown);return}break; // второе касание не должно попасть в «Пропустить матч»
+    case 'animSkip':finishAnim(true);return;
+    case 'liveTap':if(ANIM&&ANIM.rep)ANIM.rep=null;return; // касание поля пропускает повтор
+    case 'liveClose':ENDED=null;forceTop=true;clickLock=Date.now()+400;break;
+    case 'rules':sheet={type:'rules'};break;
     case 'animSpd':if(ANIM){ANIM.spd=ANIM.spd===2?1:2;try{localStorage.setItem(PFX+'fd-spd',String(ANIM.spd))}catch(e){}}break;
     case 'simAll': // пропуск до решающего матча: сам он не показывается, его смотрят или пропускают отдельно
     case 'simDec':case 'simEnd':if(ANIM){ANIM.done=true;ANIM=null;sndStop(SND.goalH,400);SND.goalH=null}var sa=S['sim'+S.simTab];
@@ -3235,7 +3556,7 @@ document.addEventListener('click',function(e){
 });
 document.addEventListener('input',function(e){var t=e.target;if(t.id==='price'&&sheet){sheet.price=t.value;return}if(t.dataset&&t.dataset.i!==undefined&&t.id&&t.id.indexOf('nm')===0)setup.names[+t.dataset.i]=t.value});
 document.addEventListener('focusin',function(e){var t=e.target;if(t.id&&t.id.indexOf('nm')===0)setup.focus=+t.dataset.i});
-document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(FX){if(FX.stage<3)fxTap();else fxNext();return}if(sheet){sheet=null;render()}}if(e.key==='Enter'&&e.target.id==='newp'){act('lbAdd',{})}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(FX){if(FX.stage<3)fxTap();else fxNext();return}if(sheet){sheet=null;render()}else if(endedNow())act('liveClose',{})}if(e.key==='Enter'&&e.target.id==='newp'){act('lbAdd',{})}});
 /* Сохранённая партия из прошлой версии переводится в новый формат, чтобы игру можно было доиграть */
 function migrate(st){
   if(!st||(st.v!==4&&st.v!==5))return null;

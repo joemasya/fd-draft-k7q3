@@ -22,11 +22,12 @@ with sync_playwright() as p:
         r={}; ck('[data-a=simRun]'); pg.wait_for_timeout(200)
         ck('[data-a=simNext]'); t=time.time(); 
         while pg.evaluate("!!ANIM") and time.time()-t<130: pg.wait_for_timeout(500)
-        r['матч1 смотрели']=round(time.time()-t); r['итог поля']=pg.evaluate("[document.querySelector('#animScore')&&document.querySelector('#animScore').textContent,(document.querySelector('.amsg')||{}).textContent,S.sim%d.matches[0].gh+':'+S.sim%d.matches[0].ga]"%(md,md)); r['записей до конца']=pg.evaluate("LB.records.length")
+        r['матч1 смотрели']=round(time.time()-t); pg.wait_for_timeout(750); r['итог поля']=pg.evaluate("[document.querySelector('#animScore')&&document.querySelector('#animScore').textContent,(document.querySelector('.amsg')||{}).textContent,S.sim%d.matches[0].gh+':'+S.sim%d.matches[0].ga]"%(md,md)); r['записей до конца']=pg.evaluate("LB.records.length")
         if pg.query_selector('[data-a=simAll]'): ck('[data-a=simAll]'); pg.wait_for_timeout(450)
         r['перед решающим']=pg.inner_text('.decn') if pg.query_selector('.decn') else None
         if pg.query_selector('[data-a=simNext]') and not pg.evaluate("S.sim%d.shown>=S.sim%d.matches.length"%(md,md)):
             ck('[data-a=simNext]'); pg.wait_for_timeout(1500); r['кнопка']=pg.inner_text('[data-a=animSkip]'); ck('[data-a=animSkip]'); pg.wait_for_timeout(600)
+            if pg.query_selector('[data-a=simEnd]') is None and pg.query_selector('[data-a=liveClose]'): ck('[data-a=liveClose]'); pg.wait_for_timeout(450)
         r['осталось после решающего']=pg.evaluate("S.sim%d.matches.length-S.sim%d.shown"%(md,md)); r['записей']=pg.evaluate("LB.records.length")
         if pg.query_selector('[data-a=simEnd]'): ck('[data-a=simEnd]')
         pg.wait_for_timeout(1000); r['чемпион']=pg.inner_text('.champ').replace('\n',' '); r['записей в конце']=pg.evaluate("LB.records.length")

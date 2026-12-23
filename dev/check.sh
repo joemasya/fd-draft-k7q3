@@ -16,6 +16,7 @@ run "экраны и правила, 2–7 чел." "FAIL "               "FAILS
 run "статистика матчей"          '"bad":[1-9]'         '"bad":0'      node $T/sim.js
 run "движок матча"               ""                    "BAD 0 "       node $T/engine.js 30
 run "случайные нажатия, Safari"  "ANIM_ERR"            "errors \[\] bad \[\]" python3 $T/monkey.py webkit 90 $RANDOM
+run "экран матча, гол, повтор"   "ПЛОХО|Traceback"     "всё ok"       env FD_ENGINE=webkit python3 $T/live.py
 if [ "$1" = full ]; then
   run "прыжки карточек, Safari"  "Traceback"           "ok"           env FD_ENGINE=webkit python3 $T/jump.py
   run "порядок списка матчей"    "Traceback"           "7 11 всё ok"  env FD_ENGINE=webkit python3 $T/order2.py

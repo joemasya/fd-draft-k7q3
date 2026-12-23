@@ -13,11 +13,12 @@ with sync_playwright() as p:
                 if d and n==4 and tab==8: pg.screenshot(path='/tmp/fd/shots/mk_%s.png'%tag.replace(' ','_'),full_page=True)
                 return d
             pg.click('[data-a=simRun]'); pg.wait_for_timeout(500)
-            pg.click('[data-a=simNext]'); pg.wait_for_timeout(80); ck('старт м1'); pg.wait_for_timeout(500); pg.click('[data-a=animSkip]'); pg.wait_for_timeout(520); ck('конец м1')
+            pg.click('[data-a=simNext]'); pg.wait_for_timeout(80); ck('старт м1'); pg.wait_for_timeout(500); pg.click('[data-a=animSkip]'); pg.wait_for_timeout(520); ck('конец м1'); pg.click('[data-a=liveClose]'); pg.wait_for_timeout(450); ck('закрыл итог')
             pg.click('[data-a=strToggle]'); ck('силы'); pg.click('[data-a=strToggle]'); ck('силы обратно')
             if pg.query_selector('[data-a=simAll]'): pg.wait_for_timeout(100); pg.click('[data-a=simAll]'); ck('к решающему')
             pg.wait_for_timeout(450)
             pg.click('[data-a=simNext]'); pg.wait_for_timeout(80); ck('старт решающего'); pg.wait_for_timeout(500); pg.click('[data-a=animSkip]'); pg.wait_for_timeout(520); ck('конец решающего')
+            if pg.query_selector('[data-a=liveClose]'): pg.click('[data-a=liveClose]'); pg.wait_for_timeout(450)
             if pg.query_selector('[data-a=simEnd]'): pg.click('[data-a=simEnd]'); pg.wait_for_timeout(500); ck('показать остальные')
             pg.wait_for_timeout(450); pg.click('[data-a=strToggle]'); ck('силы после'); pg.click('[data-a=strToggle]'); ck('силы после2')
             pg.click("[data-a=simTab][data-v='%d']"%(19-tab)); pg.click("[data-a=simTab][data-v='%d']"%tab); ck('вкладки')

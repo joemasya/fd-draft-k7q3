@@ -12,6 +12,7 @@ async def main():
             v=await pg.evaluate("ANIM?document.querySelector('.animbox').offsetHeight:0")
             if not v: break
             hs.add(v);await pg.wait_for_timeout(100)
+        await pg.wait_for_timeout(750)
         print('heights during match',hs,'ended',await pg.evaluate(R));await pg.screenshot(path='/tmp/fd/shots/ended.png')
         await pg.click('.animbox [data-a=simNext]');await pg.wait_for_timeout(1200);print('match2',await pg.evaluate(R));await pg.screenshot(path='/tmp/fd/shots/m2.png')
         await pg.click('.animbox [data-a=simAll]');await pg.wait_for_timeout(700);print('to final',await pg.evaluate("[S.sim11.shown,S.sim11.matches.length,scrollY]"),await pg.evaluate(R));await pg.screenshot(path='/tmp/fd/shots/fin.png')
