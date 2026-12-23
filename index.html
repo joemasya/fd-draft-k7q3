@@ -752,7 +752,8 @@ var CHANGELOG=[
    'Серия 11×11 на двоих: кто первый играет дома, решает жребий, решающий матч на нейтральном поле',
    'Двойное касание больше не продаёт футболиста случайно и не стирает результат турнира',
    'Рейтинг не портится, если пересыграть турнир, пока результат ещё отправляется'],
-  minor:['Пенальти: важно и кто бьёт, и кто в воротах',
+  minor:['Гол на поле всегда забивает тот, кто его автор, а отдаёт тот, кто ассистент. Раньше мог ударить другой',
+   'Пенальти: важно и кто бьёт, и кто в воротах',
    'При полном равенстве в таблице сначала личные встречи, потом жребий',
    'Дополнительное время без преимущества своего поля',
    'От пяти игроков сразу ставится 50 койнов, настройки новой игры сохраняются',
@@ -2171,7 +2172,8 @@ function planAttack(q){
   var u0=dirOf(T)>0?A.ball.x:PL-A.ball.x, sd=(as||sc).bv<PW/2?-1:(as||sc).bv>PW/2?1:(Math.random()<.5?-1:1);
   function mid(u,v){return PW/2+(v-PW/2)}
   var mates=all.filter(function(p){return p!==cur&&p!==sc&&p!==as&&p.g!=='D'}), m1=mates.length?mates[Math.floor(Math.random()*mates.length)]:null;
-  if(u0<58&&m1)st.push({p:m1,u:clamp(u0+rr(12,20),30,64),v:clamp(m1.bv+rr(-6,6),12,56)});
+  var own=cur; // у кого мяч к началу развязки: после паса партнёру автор должен получить его обратно
+  if(u0<58&&m1){own=m1;st.push({p:m1,u:clamp(u0+rr(12,20),30,64),v:clamp(m1.bv+rr(-6,6),12,56)})}
   if(pen){
     var fw=e.pen||q.lost?sc:sc, dr=all.filter(function(p){return p!==cur&&p!==sc&&p!==m1&&p.g==='F'})[0]||fw; // фол может заработать и партнёр
     st.push({p:dr,u:rr(80,84),v:rr(24,44)});st.push({p:dr,drib:1,u:rr(91,95),v:rr(27,41)});st.push({foul:1,p:dr,taker:sc});
@@ -2183,16 +2185,16 @@ function planAttack(q){
   }else if(as&&as!==sc){
     var wide=Math.abs(as.bv-PW/2)>12||Math.random()<.35;
     if(wide){
-      if(as!==cur)as.go={x:X(as,76),y:Y(as,PW/2+sd*25),v:11.5};sc.go={x:X(sc,84),y:Y(sc,PW/2-sd*rr(2,7)),v:10.5};
-      if(as!==cur)st.push({p:as,u:rr(82,90),v:PW/2+sd*rr(20,27)});else st.push({p:as,drib:1,u:rr(84,90),v:PW/2+sd*rr(19,25)});
+      if(as!==own)as.go={x:X(as,76),y:Y(as,PW/2+sd*25),v:11.5};sc.go={x:X(sc,84),y:Y(sc,PW/2-sd*rr(2,7)),v:10.5};
+      if(as!==own)st.push({p:as,u:rr(82,90),v:PW/2+sd*rr(20,27)});else st.push({p:as,drib:1,u:rr(84,90),v:PW/2+sd*rr(19,25)});
       st.push({p:sc,u:rr(93,98),v:PW/2-sd*rr(-2,5),h:rr(2,5)});
     }else{
-      if(as!==cur){as.go={x:X(as,68),y:Y(as,PW/2+sd*8),v:10.5};st.push({p:as,u:rr(70,77),v:PW/2+sd*rr(3,13)})}
+      if(as!==own){as.go={x:X(as,68),y:Y(as,PW/2+sd*8),v:10.5};st.push({p:as,u:rr(70,77),v:PW/2+sd*rr(3,13)})}
       sc.go={x:X(sc,78),y:Y(sc,PW/2-sd*rr(4,10)),v:10};st.push({p:sc,u:rr(88,94),v:PW/2-sd*rr(1,9)});
     }
     st.push({shot:1});
   }else{ // без передачи: приём и сольный проход
-    if(sc!==cur){sc.go={x:X(sc,70),y:Y(sc,clamp(sc.bv,18,50)),v:10.5};st.push({p:sc,u:rr(74,80),v:clamp(sc.bv+rr(-6,6),18,50)})}
+    if(sc!==own){sc.go={x:X(sc,70),y:Y(sc,clamp(sc.bv,18,50)),v:10.5};st.push({p:sc,u:rr(74,80),v:clamp(sc.bv+rr(-6,6),18,50)})}
     st.push({p:sc,drib:1,u:rr(87,92),v:PW/2+rr(-9,9)});st.push({shot:1});
   }
   A.plan={q:q,st:st,i:-1,T:T,O:O,sc:sc};A.phase='build';nextStep();
@@ -2226,7 +2228,11 @@ function tickBuild(dt){
   }
 }
 function goalShot(s){
-  var A=ANIM,B=A.plan,h=A.holder||B.sc,at=B.T,gx=dirOf(at)>0?PL:0,sg=dirOf(at),g=gkOf(B.O),side=Math.random()<.5?-1:1,ty=PW/2+side*rr(1.4,3.1);
+  var A=ANIM,B=A.plan;
+  if(!s.og&&A.holder!==B.sc&&!B.fix&&A.pins.indexOf(B.sc)>=0){ // мяч не у автора гола: сначала пас ему, бьёт только он
+    var su=clamp(U(B.sc),84,95),sv=clamp(V(B.sc),24,44);B.fix=1;A.bt=0;A.F=null;B.st=A.holder?[{p:B.sc,u:su,v:sv},{shot:1}]:[{p:B.sc,take:1},{p:B.sc,drib:1,u:su,v:sv},{shot:1}];B.i=-1;nextStep();return;
+  }
+  var h=A.holder||B.sc,at=B.T,gx=dirOf(at)>0?PL:0,sg=dirOf(at),g=gkOf(B.O),side=Math.random()<.5?-1:1,ty=PW/2+side*rr(1.4,3.1);
   var d=Math.sqrt(Math.pow(gx-A.ball.x,2)+Math.pow(ty-A.ball.y,2));
   g.go={x:gx-sg*1.3,y:PW/2+(Math.random()<.55?-side*rr(1,2.4):side*rr(.2,1)),v:9};g.dive=.6;
   if(h)h.go=null;
