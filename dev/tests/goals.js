@@ -12,7 +12,7 @@ const Q=w.goal;w.goal=q=>{const A=w.ANIM,e=q.e,sp=w.pinOf(e.p);
 const T0=Date.now();let r=0;
 while(Date.now()-T0<sec*1000){const nm='абвгде'.split('').slice(0,[2,4,6][r%3]);w.S=w.newGame({theme:'grandy',names:nm,forms:nm.map(()=>w.FORMS[Math.floor(Math.random()*w.FORMS.length)].k),coins:30,boxes:5});if(w.S.err)continue;w.autoFill('sim');const md=r++%2?11:8;w.S.simTab=md;if(md===11){w.S.extraOn=true;w.fixNeeds();w.S.names.forEach((_,t)=>[0,1,2].forEach(k=>w.S.extra[t][k]=w.drawExtra(t,k)))}
  const sim=w.S['sim'+md]=w.runTournament(md);
- for(let i=0;i<sim.matches.length&&Date.now()-T0<sec*1000;i++){const m=sim.matches[i];if(!m.ev.length)continue;sim.shown=i;seq=[];shot=null;w.startAnim(i);const A=w.ANIM;A.md=4.5;let t=0;while(w.ANIM===A&&t<200&&A.qi<A.q.length){w.animTick(1/60);t+=1/60}st.n++;if(A.gh!==m.gh||A.ga!==m.ga)st.score++}}
+ for(let i=0;i<sim.matches.length&&Date.now()-T0<sec*1000;i++){const m=sim.matches[i];if(!m.ev.length)continue;sim.shown=i;seq=[];shot=null;w.startAnim(i);const A=w.ANIM;A.md=4.5;let t=0;while(w.ANIM===A&&t<400&&A.qi<A.q.length){w.animTick(1/60);t+=1/60}st.n++;if(A.gh!==m.gh||A.ga!==m.ga)st.score++}}
 const pc=(a,b)=>(b?a/b*100:0).toFixed(1)+'%';
 console.log('матчей',st.n,'| голов с игры',st.goals,'бил не автор',st.wrong,pc(st.wrong,st.goals),'автора нет на поле',st.noPin,'| пасов',st.as,'пас не от того',st.asWrong,pc(st.asWrong,st.as),'| издалека',pc(st.long,st.goals),'| пенальти',st.pen,'не тот',st.penWrong,'| автоголы',st.og,'| счёт не сошёлся',st.score);
 if(st.ex.length)console.log(JSON.stringify(st.ex));

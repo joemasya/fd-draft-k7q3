@@ -17,6 +17,7 @@ run "статистика матчей"          '"bad":[1-9]'         '"bad":0'
 run "честность расчёта"          "НЕЧЕСТНО"            "ЧЕСТНО"       node $T/fair.js
 run "движок матча"               ""                    "BAD 0 "       node $T/engine.js 30
 run "авторы голов на поле"      "НЕ СХОДИТСЯ"         "сходятся"     node $T/goals.js 40
+run "борьба и длина матча"      "ВЯЛО"                "живо"         node $T/fight.js 35
 run "случайные нажатия, Safari"  "ANIM_ERR"            "errors \[\] bad \[\]" python3 $T/monkey.py webkit 90 $RANDOM
 run "экран матча, гол, повтор"   "ПЛОХО|Traceback"     "всё ok"       env FD_ENGINE=webkit python3 $T/live.py
 run "рейтинг и сохранения"        "ПЛОХО"               "всё ок"       node $T/safe.js

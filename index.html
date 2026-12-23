@@ -744,6 +744,14 @@ var COACHES=[["Алекс Фергюсон", "Давление до послед
    большое обновление — первая цифра (v2.0 → v3.0), обычное — вторая (v2.0 → v2.1).
    main — главные изменения, minor — мелкие (показываются мельче). */
 var CHANGELOG=[
+ {v:'3.5',d:'23.12.2026',
+  main:['Защитники больше не спят: отборы, подкаты, перехваты, блоки и выносы',
+   'Опасная атака теперь не всегда гол: её могут сорвать, удар закрыть или отбить',
+   'При голе защитники бросаются под удар, а нападающий их обыгрывает',
+   'Матч идёт около минуты. Ускорить ×2 и пропустить можно как раньше'],
+  minor:['Угловые, фолы и борьба за ничейный мяч',
+   'Защита плотнее держит соперников у своих ворот',
+   'Мяч больше не проходит сквозь защитника: его перебрасывают']},
  {v:'3.4',d:'23.12.2026',
   main:['На аукционе теперь поровну карточек каждой редкости: по 20%, если их хватает в теме',
    'Расчёт матчей стал честнее: сильный состав выигрывает заметно чаще, но удача осталась',
@@ -1835,7 +1843,7 @@ function confetti(c){
    прессингует, второй страхует, защитники держат своих. */
 var ANIM=null;
 var BASEX={GK:.04,CB:.18,FB:.22,DM:.33,CM:.43,W:.58,FWD:.66};
-var PL=105, PW=68, BOX=16.5, SPOT=11, MATCH_T=30, LEAD=4.4; // MATCH_T — секунд на матч, LEAD — секунд на атаку перед голом
+var PL=105, PW=68, BOX=16.5, SPOT=11, MATCH_T=60, LEAD=4.9; // MATCH_T — секунд на матч, LEAD — секунд на атаку перед голом
 function rr(a,b){return a+Math.random()*(b-a)}
 function clamp(x,a,b){return x<a?a:x>b?b:x}
 /* Порядок игроков в линии: левые фланговые сверху, центральные в середине, правые снизу */
@@ -1908,7 +1916,7 @@ function startAnim(idx){
 }
 /* --- трансляция: повтор гола, карточка автора, лента, шутки. Всё это только показ, на счёт не влияет --- */
 function histPush(A){
-  A.hist.push({t:A.t,b:[A.ball.x,A.ball.y,A.ball.z||0],p:A.pins.map(function(p){return [p,p.x,p.y,p.dive||0,p.vy]})});
+  A.hist.push({t:A.t,b:[A.ball.x,A.ball.y,A.ball.z||0],p:A.pins.map(function(p){return [p,p.x,p.y,p.dive||0,p.vy,p.slide||0,p.sx||0,p.sy||0]})});
   while(A.hist.length&&A.t-A.hist[0].t>1.5)A.hist.shift();
 }
 function repStart(){
@@ -1926,7 +1934,7 @@ function repView(A){ // кадр повтора в том же виде, в ка
   var R=A.rep,fr=R.fr,t=fr[0].t+Math.min(R.t,R.len);
   while(R.i<fr.length-2&&fr[R.i+1].t<=t)R.i++;
   var a=fr[R.i],b=fr[R.i+1]||a,k=b.t>a.t?clamp((t-a.t)/(b.t-a.t),0,1):0,same=a.p.length===b.p.length,star=null,trail=[];
-  var pins=a.p.map(function(q,j){var w=same?b.p[j]:q,p=q[0],o={id:p.id,t:p.t,gk:p.gk,sub:p.sub,x:q[1]+(w[1]-q[1])*k,y:q[2]+(w[2]-q[2])*k,dive:q[3],vy:q[4],pulse:0};if(p.id===R.id)star=o;return o});
+  var pins=a.p.map(function(q,j){var w=same?b.p[j]:q,p=q[0],o={id:p.id,t:p.t,gk:p.gk,sub:p.sub,x:q[1]+(w[1]-q[1])*k,y:q[2]+(w[2]-q[2])*k,dive:q[3],vy:q[4],slide:q[5],sx:q[6],sy:q[7],pulse:0};if(p.id===R.id)star=o;return o});
   for(var i=Math.max(0,R.i-8);i<R.i;i++)trail.push({x:fr[i].b[0],y:fr[i].b[1]});
   return {pins:pins,out:[],holder:null,star:star,trail:trail,cam:R.cam,ball:{x:a.b[0]+(b.b[0]-a.b[0])*k,y:a.b[1]+(b.b[1]-a.b[1])*k,z:a.b[2]+(b.b[2]-a.b[2])*k}};
 }
@@ -2029,7 +2037,7 @@ function introLine(sim,idx){
   return m.fin?'Финал! Всё решится здесь':quipPick([[1,'Поехали!'],[1,'Телефоны не отбирать, все смотрят'],[1,'Сейчас узнаем, кто умеет покупать'],[1,'Составы собраны, отступать некуда']]);
 }
 function animSane(A){ // координаты целы и матч не идёт вечно
-  if(!isFinite(A.ball.x+A.ball.y+A.el)||A.t>240)return false;
+  if(!isFinite(A.ball.x+A.ball.y+A.el)||A.t>420)return false;
   for(var i=0;i<A.pins.length;i++)if(!isFinite(A.pins[i].x+A.pins[i].y))return false;
   return true;
 }
@@ -2048,7 +2056,7 @@ function passTo(p,o){ // пас на ход: точка приёма счита�
   if(!p.go){tx=clamp(p.x+p.vx*tf*.8,1.5,PL-1.5);ty=clamp(p.y+p.vy*tf*.8,1.5,PW-1.5)}
   kickBall(tx,ty,tf,{to:p,h:o.h!==undefined?o.h:d>30?d*.09:0});
 }
-function hold(p){var A=ANIM;A.holder=p;A.F=null;A.loose=null;A.act=rr(.4,.95);if(p.go&&!A.plan)p.go=null}
+function hold(p){var A=ANIM;if(!(p.cd>.4))p.cd=.4;A.holder=p;A.F=null;A.loose=null;A.act=rr(.4,.95);if(p.go&&!A.plan)p.go=null}
 
 /* --- расстановка в игре --- */
 function offLine(t){ // линия офсайда для атакующих команды t, в их координатах
@@ -2064,15 +2072,16 @@ function targets(){
     // прессинг: ближайший к мячу, с запасом, чтобы двое не менялись каждый кадр
     var p1=null,p2=null;
     if(!att){
-      var gx=dir>0?0:PL, near=F.slice().sort(function(x,y){return dst(x,b)-dst(y,b)}), old=A.press[t];
-      p1=old&&F.indexOf(old)>=0&&dst(old,b)<dst(near[0],b)+3?old:near[0];A.press[t]=p1;p2=near.filter(function(p){return p!==p1})[0];
+      var gx=dir>0?0:PL, fr=F.filter(function(p){return !(p.cd>.3)}), near=(fr.length>1?fr:F.slice()).sort(function(x,y){return dst(x,b)-dst(y,b)}), old=A.press[t];
+      p1=old&&near.indexOf(old)>=0&&dst(old,b)<dst(near[0],b)+3?old:near[0];A.press[t]=p1;p2=near.filter(function(p){return p!==p1})[0];
       var gd=Math.max(1,Math.sqrt(Math.pow(gx-b.x,2)+Math.pow(PW/2-b.y,2))), ux=(gx-b.x)/gd, uy=(PW/2-b.y)/gd;
     }
-    var marked={};
+    var marked={},hot=!att&&(A.phase==='build'||bu<40); // мяч близко: защита играет плотнее и быстрее
     P.forEach(function(p){
       var u,v;
       if(p.gk){p.tx=X(p,att?clamp(3+(bu-30)*.2,3,16):clamp(1.2+bu*.05,1.2,5));p.ty=Y(p,PW/2+(bv-PW/2)*(bu<35&&!att?.13:.07));p.vm=7;return}
       u=back+(front-back)*p.rk;
+      if(p.cd>.3&&!att){p.tx=p.x-p.dir*2;p.ty=p.y;p.vm=4;return} // обыгран: отстаёт и только потом возвращается
       if(att){
         v=PW/2+(p.bv-PW/2)*(p.r==='W'?1.28:1.12)+(bv-PW/2)*.08;
         if(p.r==='FB'&&bu>46&&(p.bv-PW/2)*(bv-PW/2)>=0)u+=clamp((bu-46)*.7,0,17); // крайний защитник подключается на своём фланге
@@ -2080,17 +2089,18 @@ function targets(){
         if(p.g==='F')u=Math.min(u,off-.6);
       }else{
         v=PW/2+(p.bv-PW/2)*.68+(bv-PW/2)*.36;
-        if(p===p1){p.tx=b.x+ux*1.7;p.ty=b.y+uy*1.7;p.vm=dst(p,b)>18?10:12.5;return}
+        if(p===p1){p.tx=b.x+ux*1.7;p.ty=b.y+uy*1.7;p.vm=dst(p,b)>18&&!hot?10:12.8;return}
         if(p===p2){p.tx=b.x+ux*8.5;p.ty=b.y+uy*8.5;p.vm=10;return}
-        if(p.g==='D'){ // держит ближайшего соперника в своей зоне, встаёт между ним и воротами
-          var sx=X(p,u), sy=Y(p,v), o=null, od=12;
+        if(hot&&p.g==='M')u=Math.min(u,back+11);
+        if(p.g==='D'||hot&&p.g==='M'){ // держит ближайшего соперника в своей зоне, встаёт между ним и воротами
+          var sx=X(p,u), sy=Y(p,v), o=null, od=hot?17:12, mk=hot?.75:.5;
           teamPins(rival(t),true).forEach(function(q){if(marked[q.id]||q===A.holder)return;var d=Math.sqrt(Math.pow(q.x-sx,2)+Math.pow(q.y-sy,2));if(d<od){od=d;o=q}});
-          if(o){marked[o.id]=1;u=u*.5+(PL-U(o)-2.2)*.5;u=clamp(u,4,back+7);v=v*.45+V({dir:p.dir,y:o.y})*.55}
+          if(o){marked[o.id]=1;u=u*(1-mk)+(PL-U(o)-2)*mk;u=clamp(u,4,back+(hot?14:7));v=v*(.95-mk)+V({dir:p.dir,y:o.y})*(mk+.05)}
         }
       }
       u+=Math.sin(A.t*.8+p.sd)*.9;v+=Math.cos(A.t*.63+p.sd*2)*.9;
       p.tx=X(p,clamp(u,3,PL-3));p.ty=Y(p,clamp(v,3.5,PW-3.5));
-      var far=Math.abs(p.tx-p.x)+Math.abs(p.ty-p.y);p.vm=far>16?11.5:far>6?8.5:5;
+      var far=Math.abs(p.tx-p.x)+Math.abs(p.ty-p.y);p.vm=far>16?11.5:far>6?8.5:5;if(hot)p.vm=far>9?12.5:far>3?10:6.5;
     });
   });
   // владелец ведёт мяч вперёд и уходит от ближнего соперника
@@ -2100,7 +2110,8 @@ function targets(){
     h.tx=X(h,clamp(U(h)+7-cl*.4,3,PL-5));h.ty=Y(h,clamp(hv+side*cl*.7+(U(h)>78?(PW/2-hv)*.25:0),4,PW-4));h.vm=7;
   }
   A.pins.forEach(function(p){
-    if(p.go){p.tx=p.go.x;p.ty=p.go.y;p.vm=p.go.v||12.5}
+    if(A.free>0&&p===A.holder&&!(A.plan&&!A.plan.q.fk)){p.tx=p.x;p.ty=p.y} // фол: стоит с мячом
+    else if(p.go){p.tx=p.go.x;p.ty=p.go.y;p.vm=p.go.v||12.5}
     else if(A.restart>0||A.back){var k=koSpot(p),kd=Math.abs(k[0]-p.x)+Math.abs(k[1]-p.y);p.tx=k[0];p.ty=k[1];p.vm=p.gk?8:clamp(kd*.75,8,20)}
   });
 }
@@ -2120,6 +2131,75 @@ function separate(dt){ // фишки не встают друг на друга
   }
 }
 
+/* --- борьба за мяч: отбор, подкат, обводка, блок. В атаке перед голом защитник тоже идёт в отбор, но его обыгрывают:
+   счёт посчитан заранее, поэтому настоящий отбор бывает только там, где гола не будет --- */
+function lunge(p,x,y){ // выпад или подкат: рывок к точке, потом защитник на миг лежит
+  if(p.go||p.gk||p.fix)return;
+  var d=Math.sqrt(Math.pow(x-p.x,2)+Math.pow(y-p.y,2))||1;p.sx=(x-p.x)/d;p.sy=(y-p.y)/d;
+  p.go={x:x,y:y,v:17};p.acc=95;p.lu=.26;p.slide=.8;
+}
+function stopSlides(){ANIM.free=0;ANIM.pins.forEach(function(p){if(p.lu>0)p.go=null;p.slide=p.lu=p.acc=p.cd=0})} // перед стандартом все на ногах
+function tickSlides(dt){
+  ANIM.pins.forEach(function(p){
+    if(p.cd>0)p.cd-=dt;
+    if(p.lu>0){p.lu-=dt;if(p.lu<=0){p.go=null;p.acc=0}}
+    if(p.slide>0){p.slide-=dt;if(p.lu<=0&&!p.go)p.vm=1.2}
+  });
+}
+function poke(x,y){ // мяч выбит на свободное место: к нему бегут обе команды, успеет ближайший
+  var A=ANIM;x=clamp(x,3,PL-3);y=clamp(y,3,PW-3);
+  kickBall(x,y,Math.max(rr(.3,.45),Math.sqrt(Math.pow(x-A.ball.x,2)+Math.pow(y-A.ball.y,2))/32),{done:function(){var n=nearest(A.pins.filter(function(p){return !p.gk&&!(p.slide>0)}),x,y);if(!n)return;A.lastPoss=n.t;A.loose=n;n.go={x:x,y:y,v:15}}});
+}
+function duel(sure){ // 0 — обычная игра, 2 — опасная атака без гола, 1 — атака закончится голом, защитника обыгрывают. Возвращает true, если мяч отобран
+  var A=ANIM,h=A.holder;if(!h||h.gk||A.F)return false;
+  var q=nearest(teamPins(rival(h.t),true).filter(function(p){return !(p.slide>0)&&!(p.cd>0)&&!p.go}),h.x,h.y);if(!q)return false;
+  var d=dst(q,h);if(d>4.3)return false;
+  var box=U(h)>PL-BOX,slide=!box&&Math.random()<.45,D=PLAYERS[q.id].d||50,At=PLAYERS[h.id].a||50,win=sure!==1&&Math.random()<clamp((sure===0?.5:.3)+(D-At)*.006,sure===0?.28:.12,.7);
+  q.cd=1.5;
+  if(!win){ // обыграл: выпад мимо, владелец убирает мяч в сторону
+    var vx=h.vx,vy=h.vy,vl=Math.sqrt(vx*vx+vy*vy)||1,nx=-vy/vl,ny=vx/vl,sd=(q.x-h.x)*nx+(q.y-h.y)*ny>0?-1:1;
+    lunge(q,h.x+vx*.12-nx*sd*1.6,h.y+vy*.12-ny*sd*1.6);h.vx+=nx*sd*6.5;h.vy+=ny*sd*6.5;h.cd=.5;
+    if(Math.random()<.2)say(Math.random()<.5?shortN(h)+' обыграл соперника':'Мимо мяча! '+shortN(q),'',.9);
+    return false;
+  }
+  if(!box&&Math.random()<.14){ // фол: короткая остановка и штрафной
+    lunge(q,h.x,h.y);sfx('whistle',.4);say('Фол: '+shortN(q),'',1);A.act=1.15;A.free=1.1;return false;
+  }
+  if(slide){lunge(q,A.ball.x,A.ball.y);say('Подкат! '+shortN(q),'',1);poke(A.ball.x+q.dir*rr(3,9),A.ball.y+rr(-7,7))}
+  else if(box||Math.random()<.25){say('Выбивает '+shortN(q),'',1);A.lastPoss=q.t;poke(X(q,U(q)+rr(16,30)),A.ball.y+rr(-14,14))}
+  else{say('Отбор: '+shortN(q),'',.9);A.lastPoss=q.t;kickBall(q.x,q.y,.14,{to:q})}
+  h.cd=.6;return true;
+}
+/* Опасная атака без гола: та же разводка, что и перед голом, только защитники могут отобрать, перехватить и закрыть удар */
+function fakeAttack(){
+  var A=ANIM,h=A.holder,T=h.t,F=teamPins(T,true).filter(function(p){return p.g==='F'}),M=teamPins(T,true).filter(function(p){return p.g!=='D'}),L=F.length&&Math.random()<.75?F:M.length?M:F;
+  if(!L.length)return false;
+  var sc=L[Math.floor(Math.random()*L.length)],as=M.filter(function(p){return p!==sc}),e={t:T,p:sc.id,fk:1};
+  if(as.length&&Math.random()<.7)e.as=as[Math.floor(Math.random()*as.length)].id;
+  planAttack({e:e,t:A.el,fk:1});return true;
+}
+function fakeEnd(){var A=ANIM;A.plan=null;A.phase='play';A.fkT=rr(1.5,4);A.pins.forEach(function(p){if(!(p.lu>0)&&p!==A.loose)p.go=null})}
+function corner(T){ // угловой: все в штрафной, навес, вынос или удар головой мимо
+  var A=ANIM,ref={dir:dirOf(T)},vs=A.ball.y<PW/2?1:PW-1,L=teamPins(T,true),O=teamPins(rival(T),true),tk=nearest(L.filter(function(p){return p.g!=='D'}).concat(L.length?[]:L),X(ref,PL),vs)||L[0];
+  if(!tk)return;
+  A.F=null;A.holder=null;A.loose=null;A.lastPoss=T;say('Угловой','',1.2);
+  tk.go={x:X(ref,PL-1.6),y:vs,v:15};kickBall(X(ref,PL-.6),vs,.7,{h:1});
+  var sl=[[98,-9],[93.5,-2],[98,7],[92,10],[90,-12]],n=0;
+  L.filter(function(p){return p!==tk}).sort(function(a,b){return b.bu-a.bu}).forEach(function(p,i){if(i<Math.min(L.length>7?5:4,L.length-2)){p.go={x:X(ref,sl[i][0]),y:PW/2+sl[i][1],v:14};n++}});
+  O.slice().sort(function(a,b){return a.bu-b.bu}).forEach(function(p,i){var z=sl[i]&&i<n?[sl[i][0]+2.4,sl[i][1]*.72]:[97.5+(i-n)*-9,(i-n)?0:-1];if(i<n+2)p.go={x:X(ref,z[0]),y:PW/2+z[1],v:14}});
+  A.wait=2.3;A.after=function(){
+    var def=Math.random()<.68,P=(def?O:L).filter(function(p){return p!==tk&&Math.abs(X(ref,PL)-p.x)<18&&Math.abs(p.y-PW/2)<14}),w=P[Math.floor(Math.random()*P.length)];
+    A.pins.forEach(function(p){if(p!==w)p.go=null});
+    if(!w){hold(tk);return}
+    w.go={x:w.x-ref.dir*1.5,y:w.y,v:9};
+    kickBall(w.go.x,w.go.y,.95,{h:5,done:function(){
+      w.go=null;
+      if(def){say((Math.random()<.5?'Выносит головой ':'Выбивает ')+shortN(w),'',1);A.lastPoss=w.t;poke(X(ref,rr(66,80)),PW/2+rr(-20,20))}
+      else{hold(w);openShot(w,1)}
+    }});
+  };
+}
+
 /* --- решения в открытой игре --- */
 function laneGap(h,p){ // насколько близко соперники к линии паса
   var A=ANIM,x0=A.ball.x,y0=A.ball.y,dx=p.x-x0,dy=p.y-y0,l2=dx*dx+dy*dy||1,g=99,who=null;
@@ -2131,8 +2211,8 @@ function playAct(){
   if(h.gk){ // вратарь начинает атаку
     var df=teamPins(t,true).filter(function(p){return p.g!=='F'});passTo(df[Math.floor(Math.random()*df.length)]||teamPins(t,true)[0]);return;
   }
-  if(!soon&&A.shots<4&&bu>79&&Math.abs(bv-PW/2)<20&&Math.random()<.62){openShot(h);return}
-  if(pr<3.4&&Math.random()<.2){say(Math.random()<.5?'Отбор':'Подкат','',.8);A.lastPoss=opp.t;kickBall(opp.x,opp.y,.14,{to:opp});return}
+  if(!soon&&A.shots<8&&bu>79&&Math.abs(bv-PW/2)<20&&Math.random()<.62){openShot(h);return}
+  if(bu<24&&pr<7&&Math.random()<.5){say('Вынос: '+shortN(h),'',.9);poke(X(h,rr(48,64)),Y(h,clamp(bv+rr(-16,16),6,62)));return} // под давлением у своих ворот не рискуют
   var off=offLine(t),best=null,bs=-1e9;
   teamPins(t,true).forEach(function(p){
     if(p===h)return;
@@ -2144,27 +2224,27 @@ function playAct(){
   });
   if(!best){A.act=.4;return}
   A.prev=h;
-  var risk=best.ln.g<1.3?.42:best.ln.g<2.6?.16:.05;
-  if(best.ln.q&&Math.random()<risk){var q=best.ln.q;say('Перехват','',.8);A.lastPoss=q.p.t;q.p.go={x:q.x,y:q.y,v:14};passTo(q.p);return}
+  var risk=best.ln.g<1.3?.55:best.ln.g<2.6?.24:.05;
+  if(best.ln.q&&Math.random()<risk){var q=best.ln.q;say('Перехват: '+shortN(q.p),'',.9);A.lastPoss=q.p.t;q.p.go={x:q.x,y:q.y,v:14};passTo(q.p);return}
   passTo(best.p);
 }
-function openShot(h){ // удар в открытой игре: сейв, мимо или блок. Голы сюда не попадают, они разыгрываются отдельно
-  var A=ANIM,g=gkOf(rival(h.t)),r=Math.random(),gx=X(h,PL),k=r<.5?'save':r<.86?'miss':'block';A.shots++;
-  if(k==='block'){var b=nearest(teamPins(g.t,true),h.x+(gx-h.x)*.3,h.y+(PW/2-h.y)*.3);say('Заблокировано','',.9);kickBall(b.x,b.y,.2,{shot:1,to:b});return}
+function openShot(h,hd){ // удар в открытой игре: сейв, мимо или блок. Голы сюда не попадают, они разыгрываются отдельно
+  var A=ANIM,g=gkOf(rival(h.t)),r=Math.random(),gx=X(h,PL),k=hd?(r<.4?'save':'miss'):r<.42?'save':r<.72?'miss':'block',ne=A.q[A.qi],cor=!hd&&(!ne||ne.t-A.el>LEAD+5)&&A.dur-A.el>6;A.shots++;
+  if(k==='block'){var b=nearest(teamPins(g.t,true).filter(function(p){return !(p.slide>0)}),h.x+(gx-h.x)*.3,h.y+(PW/2-h.y)*.3)||g,bx=h.x+(gx-h.x)*.22,by=h.y+(PW/2-h.y)*.22;if(dst(b,{x:bx,y:by})<6){lunge(b,bx,by);kickBall(bx,by,.24,{shot:1,done:function(){say('Блок! '+shortN(b),'',1.1);if(cor&&Math.random()<.45)kickBall(gx+(gx?1:-1),PW/2+(by<PW/2?-1:1)*rr(12,20),.5,{h:2,done:function(){corner(h.t)}});else{A.lastPoss=b.t;poke(X(h,rr(70,86)),by+rr(-14,14))}}});return}k='save'}
   var d=Math.sqrt(Math.pow(gx-h.x,2)+Math.pow(PW/2-h.y,2)),tf=clamp(d/36,.25,.7),sd=Math.random()<.5?-1:1;
   if(k==='save'){
     var sy=PW/2+sd*rr(.8,2.9);g.go={x:X(h,PL-1.2),y:sy,v:11};g.dive=.55;
-    kickBall(X(h,PL-1.6),sy,tf,{shot:1,done:function(){say('Сейв! '+shortN(g),'',1.1);hold(g);g.go=null;A.act=1.1}});
+    kickBall(X(h,PL-1.6),sy,tf,{shot:1,done:function(){say('Сейв! '+shortN(g),'',1.1);g.go=null;if(cor&&Math.random()<.4)kickBall(gx+(gx?1:-1),PW/2+sd*rr(9,15),.4,{h:1,done:function(){corner(h.t)}});else{hold(g);A.act=1.1}}});
   }else kickBall(X(h,PL+2.2),PW/2+sd*rr(5,9),tf+.05,{shot:1,done:function(){say('Мимо','',1);A.wait=.7;A.after=function(){goalKick(g)}}});
 }
 function goalKick(g){var A=ANIM;g.go={x:X(g,5.5),y:PW/2+3};A.lastPoss=g.t;kickBall(X(g,5.5),PW/2+3,.45,{to:g});A.gkick=1}
 
 /* --- атака перед голом и перед незабитым пенальти --- */
 function planAttack(q){
+  if(ANIM.loose)ANIM.loose.go=null;
   var A=ANIM,e=q.e,T=e.t,O=rival(T),pen=e.pen||q.lost,ref=teamPins(T,true)[0],st=[],cur=A.holder&&A.holder.t===T?A.holder:null;
   if(!cur){
-    cur=nearest(teamPins(T,true),A.ball.x,A.ball.y);var was=!!A.holder&&!A.holder.gk;
-    if(was)say(A.holder&&U(A.holder)>55?'Перехват':'Отбор','',.8);
+    cur=nearest(teamPins(T,true),A.ball.x,A.ball.y);
     st.push({p:cur,take:1});
   }
   var sc=e.og?null:pinOf(e.p), as=e.as!==undefined?pinOf(e.as):null, all=teamPins(T,true);
@@ -2190,7 +2270,7 @@ function planAttack(q){
       st.push({p:sc,u:rr(93,98),v:PW/2-sd*rr(-2,5),h:rr(2,5)});
     }else{
       if(as!==own){as.go={x:X(as,68),y:Y(as,PW/2+sd*8),v:10.5};st.push({p:as,u:rr(70,77),v:PW/2+sd*rr(3,13)})}
-      sc.go={x:X(sc,78),y:Y(sc,PW/2-sd*rr(4,10)),v:10};st.push({p:sc,u:rr(88,94),v:PW/2-sd*rr(1,9)});
+      sc.go={x:X(sc,78),y:Y(sc,PW/2-sd*rr(4,10)),v:10};st.push({p:sc,u:rr(86,91),v:PW/2-sd*rr(1,9)});st.push({p:sc,cut:1});
     }
     st.push({shot:1});
   }else{ // без передачи: приём и сольный проход
@@ -2203,6 +2283,9 @@ function nextStep(){
   var A=ANIM,B=A.plan,s=B.st[++B.i];B.t=0;B.sent=false;if(!s)return;
   if(s.shot){goalShot(s);return}
   if(s.foul){callPen(s);return}
+  if(s.cut){ // принял и убрал мяч от защитника
+    var c=s.p,op=nearest(teamPins(B.O,true),c.x,c.y),cs=op&&op.y>c.y?-1:1;c.go={x:clamp(c.x+c.dir*2.2,4,PL-4),y:clamp(c.y+cs*3.2,14,PW-14),v:10};return;
+  }
   if(s.say)say(s.say,'',.9);
   if(s.take){s.p.go={x:A.ball.x,y:A.ball.y,v:15};return}
   s.p.go={x:s.abs?s.x:X(s.p,s.u),y:s.abs?s.y:Y(s.p,s.v),v:s.drib?9.5:13};
@@ -2211,28 +2294,46 @@ function tickBuild(dt){
   var A=ANIM,B=A.plan,s=B.st[B.i];B.t+=dt;if(!s||s.shot)return;
   var p=s.p,g=p.go||p,d=Math.sqrt(Math.pow(g.x-p.x,2)+Math.pow(g.y-p.y,2));
   if(s.take){
-    if(A.holder){if(dst(A.holder,p)<4.6||B.t>1.1){kickBall(p.x,p.y,.14,{to:p,done:function(){hold(p);p.go=null;nextStep()}});s.take=0;s.got=1}else p.go={x:A.holder.x,y:A.holder.y,v:15+B.t*3}}
+    if(A.holder){if(dst(A.holder,p)<4.6||B.t>1.1){say('Отбор: '+shortN(p),'',.9);A.holder.cd=.6;kickBall(p.x,p.y,.14,{to:p,done:function(){hold(p);p.go=null;nextStep()}});s.take=0;s.got=1}else p.go={x:A.holder.x,y:A.holder.y,v:15+B.t*3}}
     else if(!A.F){if(d<2||B.t>1.4){hold(p);p.go=null;nextStep()}}
     else p.go={x:A.F.tx,y:A.F.ty,v:15};
     return;
   }
   if(s.got)return;
+  if(A.holder&&!A.F&&B.dT!==B.i&&!(A.holder.cd>0)){ // за каждый отрезок атаки защитник идёт в отбор не больше раза
+    var hb=A.holder,qn=nearest(teamPins(B.O,true).filter(function(x){return !x.go&&!(x.slide>0)}),hb.x,hb.y);
+    if(qn&&dst(qn,hb)<4.1){B.dT=B.i;if(duel(B.q.fk?2:1)){fakeEnd();return}if(A.free)return}
+  }
+  if(s.cut){if(d<1||B.t>.5){p.go=null;nextStep()}return}
   if(s.drib){if(d<1.6||B.t>1.7){p.go=null;nextStep()}return}
   if(!B.sent){
     var tr=d/12.5+.1, tf=clamp(Math.sqrt(Math.pow(g.x-A.ball.x,2)+Math.pow(g.y-A.ball.y,2))/27,.2,1.15);
     if(B.t>.7&&p.go)p.go.v=Math.min(18,13+(B.t-.7)*7);
     if(A.holder&&(tr<=tf+.15||B.t>1.35)){
-      B.sent=true;var late=tr-tf;if(p.go)p.go.v=clamp(d/Math.max(.2,tf),13,late>.4?22:16);
-      kickBall(g.x,g.y,Math.max(tf,Math.min(tr*.8,1.2)),{to:p,h:s.h||0,done:function(){hold(p);p.go=null;nextStep()}});
+      B.sent=true;var late=tr-tf,ln=laneGap(A.holder,{x:g.x,y:g.y});
+      if(B.q.fk&&ln.q&&ln.g<3&&Math.random()<.45){ // перехват
+        var iq=ln.q;say('Перехват: '+shortN(iq.p),'',1);A.lastPoss=iq.p.t;fakeEnd();iq.p.go={x:iq.x,y:iq.y,v:15};passTo(iq.p);return;
+      }
+      var lob=s.h||(ln.g<1.7?rr(2.2,3.4):0); // сквозь защитника мяч не проходит: его перебрасывают
+      if(ln.q&&ln.g<4.5&&ln.g>.8&&Math.random()<.6)lunge(ln.q.p,ln.q.p.x+(ln.q.x-ln.q.p.x)*.7,ln.q.p.y+(ln.q.y-ln.q.p.y)*.7); // тянется к передаче, но не достаёт
+if(p.go)p.go.v=clamp(d/Math.max(.2,tf),13,late>.4?22:16);
+      kickBall(g.x,g.y,Math.max(tf,Math.min(tr*.8,1.8)),{to:p,h:lob,done:function(){hold(p);p.go=null;nextStep()}});
     }
   }
 }
 function goalShot(s){
   var A=ANIM,B=A.plan;
-  if(!s.og&&A.holder!==B.sc&&!B.fix&&A.pins.indexOf(B.sc)>=0){ // мяч не у автора гола: сначала пас ему, бьёт только он
+  if(!B.q.fk&&!s.og&&A.holder!==B.sc&&!B.fix&&A.pins.indexOf(B.sc)>=0){ // мяч не у автора гола: сначала пас ему, бьёт только он
     var su=clamp(U(B.sc),84,95),sv=clamp(V(B.sc),24,44);B.fix=1;A.bt=0;A.F=null;B.st=A.holder?[{p:B.sc,u:su,v:sv},{shot:1}]:[{p:B.sc,take:1},{p:B.sc,drib:1,u:su,v:sv},{shot:1}];B.i=-1;nextStep();return;
   }
-  var h=A.holder||B.sc,at=B.T,gx=dirOf(at)>0?PL:0,sg=dirOf(at),g=gkOf(B.O),side=Math.random()<.5?-1:1,ty=PW/2+side*rr(1.4,3.1);
+  var h=A.holder||B.sc,at=B.T,gx=dirOf(at)>0?PL:0,sg=dirOf(at),g=gkOf(B.O),side,ty;
+  if(B.q.fk){fakeEnd();hold(h);openShot(h);return}
+  // бьёт туда, где нет защитника, а ближние бросаются под удар
+  var Ds=teamPins(B.O,true),best=-1;
+  for(var i=0;i<6;i++){var sd=i%2?1:-1,yy=PW/2+sd*rr(1.4,3.1),gp=99;Ds.forEach(function(q){var k=(q.x-A.ball.x)/((gx-A.ball.x)||1);if(k<=0||k>1)return;gp=Math.min(gp,Math.abs(q.y-(A.ball.y+(yy-A.ball.y)*k)))});gp=Math.min(gp,4)+Math.random()*.5;if(gp>best){best=gp;ty=yy;side=sd}}
+  if(!s.og)Ds.filter(function(q){return dst(q,A.ball)<8&&!(q.slide>0)&&!q.go}).sort(function(a,b){return dst(a,A.ball)-dst(b,A.ball)}).slice(0,2).forEach(function(q){
+    var k=clamp((q.x-A.ball.x)/((gx-A.ball.x)||1),.12,.8),px=A.ball.x+(gx-A.ball.x)*k,py=A.ball.y+(ty-A.ball.y)*k,dy=q.y-py;lunge(q,px,py+(dy<0?-1:1)*Math.min(Math.abs(dy),1.9));
+  });
   var d=Math.sqrt(Math.pow(gx-A.ball.x,2)+Math.pow(ty-A.ball.y,2));
   g.go={x:gx-sg*1.3,y:PW/2+(Math.random()<.55?-side*rr(1,2.4):side*rr(.2,1)),v:9};g.dive=.6;
   if(h)h.go=null;
@@ -2255,13 +2356,13 @@ function goal(q){
   teamPins(rival(e.t),true).forEach(function(p){p.go={x:p.x-sg*9,y:p.y,v:4}});
 }
 function kickoff(){
-  var A=ANIM;A.pins.forEach(function(p){p.go=null;p.fix=0;p.dive=0});A.phase='play';A.restart=2.2;A.back=0;A.net=0;A.lastPoss=A.kick;A.press={};A.hist=[];
+  var A=ANIM;A.pins.forEach(function(p){p.go=null;p.fix=0;p.dive=0;p.slide=p.lu=p.acc=p.cd=0});A.free=0;A.phase='play';A.restart=2.2;A.back=0;A.net=0;A.lastPoss=A.kick;A.press={};A.hist=[];
 }
 
 /* --- пенальти --- */
 function callPen(s){
   var A=ANIM,B=A.plan,f=nearest(teamPins(B.O,true),s.p.x,s.p.y);
-  A.phase='pen';A.loose=null;A.holder=null;A.F=null;A.pen={q:B.q,T:B.T,O:B.O,k:s.taker,st:'foul',t:0};A.plan=null;
+  stopSlides();A.phase='pen';A.loose=null;A.holder=null;A.F=null;A.pen={q:B.q,T:B.T,O:B.O,k:s.taker,st:'foul',t:0};A.plan=null;
   A.pins.forEach(function(p){p.go={x:p.x+p.vx*.12,y:p.y+p.vy*.12,v:6}});
   if(f)f.go={x:s.p.x,y:s.p.y,v:15};
   sfx('whistle');say('Фол'+(f?' — '+shortN(f):'')+'. ПЕНАЛЬТИ!',true,2);
@@ -2324,7 +2425,7 @@ function tickPen(dt){
 }
 /* --- серия пенальти --- */
 function startSO(){
-  var A=ANIM,m=A.m;A.phase='so';A.plan=null;A.F=null;A.holder=null;A.loose=null;A.wait=0;A.so={i:0,st:'go',t:0,sg:1,res:[]};
+  var A=ANIM,m=A.m;stopSlides();A.phase='so';A.plan=null;A.F=null;A.holder=null;A.loose=null;A.wait=0;A.so={i:0,st:'go',t:0,sg:1,res:[]};
   say('Серия пенальти',true,1.8);sfx('whistle');A.camT={z:1.75,x:PL-26,y:PW/2};
   A.pins.forEach(function(p){p.fix=0;p.dive=0});
   [m.h,m.a].forEach(function(t,s){teamPins(t,true).forEach(function(p,i){p.home={x:PL/2-1-(i%2)*4.8,y:PW/2+(s?1:-1)*(4+Math.floor(i/2)*5.2)};p.go={x:p.home.x,y:p.home.y,v:13}})});
@@ -2404,6 +2505,7 @@ function animTick(dt){
   }
   while(A.inci<A.inc.length&&A.el>=evTime(A.inc[A.inci]))fireInc(A.inc[A.inci++]);
   if(A.pendOff.length&&A.phase!=='pen'&&A.phase!=='so'){ // уходит сразу, если не занят в розыгрыше
+    if(A.plan&&A.plan.q.fk&&!A.F)fakeEnd(); // атака без гола удаления не ждёт
     var wt=A.pendOff.filter(function(p){return p===A.holder&&A.phase==='build'||A.F&&(A.F.to===p||A.F.done)&&(p.gk||A.F.to===p)||p===A.kp||A.plan&&(A.plan.sc===p||A.plan.st.some(function(x){return x.p===p||x.taker===p}))});
     A.pendOff=A.pendOff.filter(function(p){return wt.indexOf(p)<0});flushOff();A.pendOff=wt;
   }
@@ -2412,8 +2514,13 @@ function animTick(dt){
     if(A.cel<.7&&A.net){popOff();repStart();A.net=0;kickBall(PL/2,PW/2,.65,{h:3});A.back=1;A.pins.forEach(function(p){p.go=null})} // мяч возвращают в центр, все бегут на свои половины
     if(A.cel<=0)kickoff();
   }else if(A.phase==='build'){
-    A.el=Math.min(A.el+dt,Math.max(A.el,ne.t));tickBuild(dt);
-    if(ANIM!==A||A.done)return;
+    if(A.plan&&A.plan.q.fk){
+      if(!ne||A.el+dt<ne.t)A.el+=dt;
+      if(A.free>0){A.free-=dt;if(A.free<=0){A.free=0;fakeEnd()}}
+      else tickBuild(dt);
+      if(ANIM!==A||A.done)return;
+      if(A.phase==='build'&&!A.F&&(A.bt>8||ne&&A.el>=ne.t-LEAD))fakeEnd();
+    }else{A.el=Math.min(A.el+dt,Math.max(A.el,ne.t));tickBuild(dt);if(ANIM!==A||A.done)return}
     if(A.phase==='build'&&(A.bt=(A.bt||0)+dt)>14){A.bt=0;goalShot({shot:1})} // страховка: атака не может зависнуть
   }else if(A.phase==='pen')tickPen(dt);
   else if(A.phase==='so'){tickSO(dt);if(ANIM!==A||A.done)return}
@@ -2430,6 +2537,9 @@ function animTick(dt){
       if(A.restart<=0){A.F=null;A.kp=null;A.rsT=0;A.ball.x=PL/2;A.ball.y=PW/2;kp.go=null;hold(kp);A.act=.25}
     }else if(A.wait>0){A.wait-=dt;if(A.wait<=0&&A.after){var af=A.after;A.after=null;af()}}
     else if(ne&&A.el>=ne.t-LEAD&&!A.F){planAttack(ne)}
+    else if(A.free>0&&A.holder){A.free-=dt;if(A.free<=0){A.free=0;A.act=0}}
+    else if(A.holder&&!A.F&&!A.holder.gk&&!(A.holder.cd>0)&&!A.endT&&duel(0)){}
+    else if(A.holder&&!A.F&&!A.holder.gk&&(A.fkT=(A.fkT===undefined?rr(1,3.5):A.fkT)-dt)<=0&&U(A.holder)>30&&U(A.holder)<82&&(!ne||ne.t-A.el>LEAD+5)&&A.dur-A.el>6){A.fkT=2;fakeAttack()}
     else if(A.holder&&!A.F){A.act-=dt;if(A.act<=0){A.act=rr(.4,.9);playAct()}}
     else if(!A.F&&!A.loose){A.loose=nearest(teamPins(A.lastPoss===undefined?m.h:A.lastPoss,true),A.ball.x,A.ball.y)}
     if(A.phase==='play'&&A.el>=A.dur&&!ne&&!A.rep&&A.inci>=A.inc.length){
@@ -2441,6 +2551,7 @@ function animTick(dt){
     }
   }
   targets();
+  tickSlides(dt);
   A.pins.forEach(function(p){moveP(p,dt);if(p.dive>0&&!A.pen&&A.phase!=='so'&&A.phase!=='goal')p.dive=Math.max(0,p.dive-dt)});
   A.out=A.out.filter(function(p){moveP(p,dt);return p.y>-3&&p.y<PW+3});
   separate(dt);
@@ -2477,6 +2588,11 @@ function animDraw(){
     ctx.fillStyle='rgba(0,0,0,.32)';ctx.beginPath();ctx.ellipse(x+1,y+rad*.4,rad,rad*.95,0,0,7);ctx.fill();
     if(p===V.holder||p===star){ctx.beginPath();ctx.arc(x,y,rad+3,0,7);ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=2.4;ctx.stroke()}
     if(dv){ctx.save();ctx.translate(x,y);if(vert)ctx.scale(1.35,.88);else ctx.scale(.88,1.35);ctx.drawImage(spr,-rad,-rad,rad*2,rad*2);ctx.restore()} // вратарь в прыжке вытянут вдоль ворот
+    else if(p.slide>0&&!gone){ // подкат: защитник стелется по газону, за ним след
+      var q0=pt(p.x-p.sx,p.y-p.sy),an=Math.atan2(y-q0[1],x-q0[0]),kk=clamp(p.slide*3.2,0,1),L=rad*2.6*kk;
+      ctx.save();ctx.translate(x,y);ctx.rotate(an);ctx.fillStyle='rgba(214,190,130,'+(.38*kk)+')';ctx.beginPath();ctx.moveTo(-L-rad*.4,0);ctx.lineTo(-rad*.2,-rad*.62);ctx.lineTo(-rad*.2,rad*.62);ctx.closePath();ctx.fill();
+      ctx.scale(1+.3*kk,1-.26*kk);ctx.rotate(-an);ctx.drawImage(spr,-rad,-rad,rad*2,rad*2);ctx.restore();
+    }
     else ctx.drawImage(spr,x-rad,y-rad,rad*2,rad*2);
     ctx.globalAlpha=1;
     if(x>-4&&x<W+4&&y>2&&y<Hh+4&&(sc>7||p===V.holder||p===star||p===sgk||p.pulse>0))names.push([p.sub?'замена':shortN(p),x,y-rad-6]);
