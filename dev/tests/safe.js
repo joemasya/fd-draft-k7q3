@@ -26,4 +26,11 @@ function open(ls){const vc=new VirtualConsole(),html=fs.readFileSync(path.join(_
  x=open(Object.fromEntries(Object.keys(x.localStorage).map(k=>[k,x.localStorage.getItem(k)])));ok(x.setup.n===6&&x.setup.coins===40,'настройки не пережили перезагрузку');
  for(const n of [2,4,7]){x.S=null;x.act('setN',{v:n});x.setup.names='АБВГДЕЖ'.split('');x.act('start',{});for(let q=0;q<60;q++){x.S.log=[];const cnt=Array(n).fill(0),seen=[];while(x.S.log.length<7*n){seen.push(x.nextTeam());const c=cnt.map((_,t)=>t).filter(t=>cnt[t]<7),t=c[Math.floor(Math.random()*c.length)];
    if(cnt[seen[seen.length-1]]>=7)ok(false,'выставляет тот, кто уже собрал состав');if(c.length>2){const l=seen.slice(-3);if(l.length===3&&l[0]===l[1]&&l[1]===l[2])ok(false,'один выставляет трижды подряд')}cnt[t]++;x.S.log.push([x.S.log.length,t,1])}}}
+ // редкость на аукционе: поровну во всех темах, где футболистов хватает; нехватка только там, где взяты все
+ x.rf=Math.random;for(const id in x.THEME_BY)for(const n of [2,4,7]){const nm='абвгдеж'.split('').slice(0,n),g=x.newGame({theme:id,names:nm,forms:nm.map((_,i)=>x.FORMS[i%x.FORMS.length].k),coins:30,boxes:5});if(g.err)continue;
+  const P=x.PLAYERS,c=[0,0,0,0,0],left={},ps={},ids=g.deck.filter(q=>q.k==='p').map(q=>q.id);ids.forEach(i=>{c[P[i].t]++;(ps[P[i].pos]=ps[P[i].pos]||[0,0,0,0,0])[P[i].t]++});
+  ok(new Set(ids.concat(g.boxes.map(b=>b.pid))).size===g.deck.length,'повтор футболиста в колоде '+id);
+  for(const p in g.reserve)g.reserve[p].forEach(i=>{(left[p]=left[p]||[0,0,0,0,0])[P[i].t]++});
+  for(const p in ps)for(let a=0;a<5;a++)for(let b=0;b<5;b++)ok(!(ps[p][a]&&left[p]&&left[p][b]&&c[a]-c[b]>=2),'редкость не поровну: '+id+' '+n+' '+c);
+  if(['grandy','ucl','epl','europe','chaos'].includes(id))ok(Math.max(...c)-Math.min(...c)<=1,'не по 20%: '+id+' '+n+' '+c)}
  console.log(bad.length?'ПЛОХО '+[...new Set(bad)].join('; '):'надёжность: всё ок');process.exit()})();

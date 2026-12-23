@@ -745,7 +745,8 @@ var COACHES=[["Алекс Фергюсон", "Давление до послед
    main — главные изменения, minor — мелкие (показываются мельче). */
 var CHANGELOG=[
  {v:'3.4',d:'23.12.2026',
-  main:['Расчёт матчей стал честнее: сильный состав выигрывает заметно чаще, но удача осталась',
+  main:['На аукционе теперь поровну карточек каждой редкости: по 20%, если их хватает в теме',
+   'Расчёт матчей стал честнее: сильный состав выигрывает заметно чаще, но удача осталась',
    'Пункт рейтинга весит одинаково на любой позиции: монета в защитника так же полезна, как в нападающего',
    'Все схемы 8×8 и 11×11 равны. Схема задаёт стиль: атакующая больше забивает и больше пропускает',
    'Серия 11×11 на двоих: кто первый играет дома, решает жребий, решающий матч на нейтральном поле',
@@ -975,6 +976,26 @@ function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
 try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(function(){return {S:S}})}catch(e){}
 
 /* ===== НОВАЯ ИГРА ===== */
+/* Сколько карточек какой редкости выставить на аукцион: по 20% каждой, и в целом, и внутри позиции.
+   av[p][t] — сколько футболистов есть, k[p] — сколько нужно. Если редкости в теме не хватает, её долю поровну делят остальные. */
+function rarityPlan(av,k){
+  var x={},sum=[0,0,0,0,0],p,t;
+  for(p in k){
+    x[p]=[0,0,0,0,0];
+    for(var i=0;i<k[p];i++){
+      var c=[0,1,2,3,4].filter(function(t){return x[p][t]<av[p][t]}),m=Math.min.apply(null,c.map(function(t){return x[p][t]}));
+      c=c.filter(function(t){return x[p][t]===m});t=c[rnd(c.length)];x[p][t]++;sum[t]++;
+    }
+  }
+  for(;;){ // лишнее у одной редкости отдаём той, которой меньше всего
+    var best=null;
+    for(p in k)for(var a=0;a<5;a++)for(var b=0;b<5;b++)if(x[p][a]>0&&x[p][b]<av[p][b]&&sum[a]-sum[b]>=2){
+      var g=(sum[a]-sum[b])*100+x[p][a]-x[p][b];if(!best||g>best.g)best={g:g,p:p,a:a,b:b};
+    }
+    if(!best)return x;
+    x[best.p][best.a]--;x[best.p][best.b]++;sum[best.a]--;sum[best.b]++;
+  }
+}
 function newGame(o){
   var th=THEME_BY[o.theme], n=o.names.length, pool={V:[],D:[],M:[],F:[]};
   th.ids.forEach(function(id){pool[PLAYERS[id].pos].push(id)});
@@ -993,12 +1014,14 @@ function newGame(o){
     var pk=c[rnd(c.length)];used[pk]=1;boxes.push({pos:pos,pid:pk,open:false});
   }
   var deck=[], reserve={V:[],D:[],M:[],F:[]};
+  var kk={},free={},av={};
   for(p in cnt){
-    var k=cnt[p]-boxes.filter(function(b){return b.pos===p}).length;
-    var av=shuffle(pool[p].filter(function(id){return !used[id]}));
-    av.slice(0,k).forEach(function(id){deck.push({k:'p',id:id})});
-    reserve[p]=av.slice(k);
+    kk[p]=cnt[p]-boxes.filter(function(b){return b.pos===p}).length;
+    free[p]=shuffle(pool[p].filter(function(id){return !used[id]}));
+    av[p]=[0,0,0,0,0];free[p].forEach(function(id){av[p][PLAYERS[id].t]++});
   }
+  var plan=rarityPlan(av,kk);
+  for(p in cnt)free[p].forEach(function(id){var t=PLAYERS[id].t;if(plan[p][t]>0){plan[p][t]--;deck.push({k:'p',id:id})}else reserve[p].push(id)});
   boxes.forEach(function(b,i){deck.push({k:'b',i:i})});
   return {v:5,sid:'s'+Date.now().toString(36)+rnd(1e6).toString(36),inc:o.inc!==false,form11:o.names.map(function(){return null}),colors:(o.colors||pickColors()).slice(0,n),bonus:o.names.map(function(){return null}),theme:o.theme,names:o.names,n:n,forms:o.forms,coins:o.coins,stage:'draft',deck:shuffle(deck),flipped:{},rounds:1,log:[],boxes:boxes,reserve:reserve,
     coachPack:shuffle(COACHES.map(function(c,i){return i})).slice(0,n+2),coachShown:false,coachFlip:{},coachLog:[],
@@ -2984,7 +3007,7 @@ if(navigator.wakeLock){
 var HELP_BTN='<button class="ghost helpb" type="button" data-a="rules" aria-label="Правила игры">?</button>';
 function rulesHTML(){
   var R=[['Драфт','Каждый выбирает схему: вратарь и 7 полевых. На аукционе собирает семерых, восьмой приходит случайно на пустое место. Цена от 1 койна, забирает тот, кто дал больше. Кончились койны, футболисты достаются бесплатно.'],
-    ['Редкость','Легенда, супер, хороший, средний, плохой. У каждой своя карточка и анимация.'],
+    ['Редкость','Легенда, супер, хороший, средний, плохой. На аукционе и в боксах каждой поровну, по 20%. Если в теме мало, например, плохих, вместо них будет больше остальных.'],
     ['Мистери боксы','Кто внутри, узнаете после драфта. Боксы, которые никто не взял, тоже открываются.'],
     ['Прокачка','Остаток койнов идёт футболистам: 1 койн = +1 к рейтингу. Можно делить между своими.'],
     ['11×11','Сначала схема, потом три случайных футболиста на её пустые места.'],
