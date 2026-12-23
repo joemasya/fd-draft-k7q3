@@ -1,7 +1,8 @@
 #!/bin/bash
 # Все проверки. ./dev/check.sh — быстрые (~3 мин), ./dev/check.sh full — полные (~20 мин)
-# Первый раз: (cd dev && npm i) ; pip install playwright ; python3 -m playwright install --with-deps webkit chromium
+# Всё нужное ставит ./dev/setup.sh (в облачном Claude Code он запускается сам)
 cd "$(dirname "$0")" || exit 1
+S=$(./setup.sh status); if grep -q "✗" <<<"$S"; then echo "$S"; echo "Не всё установлено: ./dev/setup.sh"; exit 2; fi
 T=tests; bad=0; export PYTHONDONTWRITEBYTECODE=1
 LIM=""; command -v timeout >/dev/null && LIM="timeout 420"
 run(){ # название, что не должно встретиться, что должно встретиться, команда…
