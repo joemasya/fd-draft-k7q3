@@ -31,7 +31,8 @@ with sync_playwright() as p:
             if pg.evaluate("LB.records.length")!=r0: pr.append('рейтинг')
             note=''
             if k=='sim8pen':
-                pg.click('[data-a=simNext]'); pg.wait_for_timeout(150); m=pg.evaluate("ANIM.m.pen"); msg=pg.evaluate("()=>{var a=[],n=0,l='';while(ANIM&&n++<30000){animTick(1/60);if(ANIM&&ANIM.msg!==l&&ANIM.msgT>0){l=ANIM.msg;a.push(l)}}return a.slice(-2)}"); pg.wait_for_timeout(200); note='пен %s, сообщения %s, итог: %s'%(m,msg,pg.evaluate("(document.querySelector('.amsg')||{}).textContent"))
+                (pg.wait_for_function('Date.now()>=clickLock'),pg.click('[data-a=simNext]')); pg.wait_for_timeout(150); m=pg.evaluate("ANIM.m.pen"); msg=pg.evaluate("()=>{var a=[],n=0,l='';while(ANIM&&n++<30000){animTick(1/60);if(ANIM&&ANIM.msg!==l&&ANIM.msgT>0){l=ANIM.msg;a.push(l)}}return a.slice(-2)}"); pg.wait_for_timeout(200); note='пен %s, сообщения %s, итог: %s'%(m,msg,pg.evaluate("(document.querySelector('.amsg')||{}).textContent"))
+            if pg.query_selector('#liveHost [data-a=liveClose]'): pg.evaluate("act('liveClose',{})") # итог матча открыт поверх турнира
             # доиграть кликами по интерфейсу
             try:
                 g=0

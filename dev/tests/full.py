@@ -7,7 +7,7 @@ with sync_playwright() as p:
         while pg.evaluate("!!FX") and k<120:
             k+=1; pg.mouse.click(w/2,30); pg.wait_for_timeout(90)
             if pg.evaluate("!!FX&&FX.stage>=3"): pg.evaluate("document.querySelector('#fxHost [data-a=fxClose]').click()")
-    ck=lambda s:pg.click(s,timeout=8000)
+    ck=lambda s:(pg.wait_for_function('Date.now()>=clickLock'),pg.click(s,timeout=8000)) # защита от двойного касания: человек так быстро не нажимает
     ck(f"[data-a=setN][data-v='{n}']"); [pg.fill(f'#nm{i}',x) for i,x in enumerate(NM)]; ck('[data-a=start]'); pg.wait_for_timeout(300)
     while not pg.evaluate("draftDone()"):
         ci=pg.evaluate("(function(){var nt=nextTeam(),sh=Math.min(S.deck.length,S.rounds*3);for(var ci=0;ci<sh;ci++){if(takenBy(ci)<0&&!canTake(nt,ci))return [ci,nt,!!S.flipped[ci]]}return null})()")
